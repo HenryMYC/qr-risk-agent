@@ -16,7 +16,7 @@ QR image validation, QR decoding, URL normalisation, HTTP error mapping, and res
 ## Public interface
 
 ```python
-from backend.agent import analyze_url
+from agent import analyze_url
 
 result = analyze_url("https://example.com")
 ```
@@ -62,7 +62,7 @@ The score starts at 8 and increases only for observable URL characteristics or a
 The Agent does not automatically disclose URLs to a public service. The backend may inject a team-approved local or remote provider. Before a provider receives a URL, the Agent removes embedded credentials, query parameters, and fragments:
 
 ```python
-from backend.agent import ReputationRecord, ReputationVerdict, URLRiskAgent
+from agent import ReputationRecord, ReputationVerdict, URLRiskAgent
 
 
 class ApprovedProvider:

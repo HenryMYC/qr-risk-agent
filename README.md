@@ -23,7 +23,8 @@ Frontend -> FastAPI Backend -> Python Agent
 ```text
 qr-risk-agent/
 |-- frontend/     # Frontend application
-|-- backend/      # FastAPI backend and Python agent
+|-- backend/      # FastAPI backend and QR decoding
+|-- agent/        # URL risk analysis Agent
 |-- data/         # Dataset documentation and approved data assets
 |-- tests/        # Shared and integration tests
 |-- docs/         # Architecture and project documentation

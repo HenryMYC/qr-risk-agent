@@ -1,6 +1,6 @@
 # Backend
 
-This directory contains the FastAPI backend area and the Python Agent integration for Iteration 1.
+This directory contains the FastAPI backend area for Iteration 1.
 
 ## Baseline
 
@@ -13,4 +13,4 @@ Copy `.env.example` to `.env` before local development. Add the real API key onl
 
 ## Agent module
 
-The URL-only Agent MVP is implemented in [`agent/`](agent/README.md). It exposes `analyze_url(url: str) -> dict` for the future FastAPI `AgentService` adapter. QR image parsing remains a backend responsibility and is intentionally not included in the Agent package.
+The URL-only Agent MVP is a separate root-level package documented in [`../agent/`](../agent/README.md). It exposes `analyze_url(url: str) -> dict` for the future FastAPI `AgentService` adapter. QR image parsing remains a backend responsibility and is intentionally not included in the Agent package.

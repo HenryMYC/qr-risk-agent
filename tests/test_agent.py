@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from typing import Optional
 
-from backend.agent import (
+from agent import (
     ReputationRecord,
     ReputationVerdict,
     URLRiskAgent,
