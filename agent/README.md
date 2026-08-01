@@ -84,7 +84,7 @@ Providers must return sanitised `ReputationRecord` values, `None` for no result,
 From the repository root:
 
 ```bash
-python3 -m unittest discover -s tests -p "test_*.py" -v
+python3 -m unittest discover -s agent/test -p "test_*.py" -v
 ```
 
 The suite covers AG-T01 through AG-T08, output-schema validation, deterministic repeatability, failure injection, and prompt-injection resistance.
