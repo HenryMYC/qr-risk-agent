@@ -1,43 +1,73 @@
-"""Bounded orchestration and public API for URL risk analysis."""
+"""Bounded orchestration and stable public API for URL risk analysis."""
 
 from __future__ import annotations
 
-from typing import List, Optional, Sequence
+from typing import Mapping, Optional, Protocol, Sequence, Tuple
 
+from .deepseek import DeepSeekDecision, InspectableTool
 from .models import AgentResult, EvidenceItem, RiskLevel
 from .tools import (
     InvalidAgentInput,
     ReputationProvider,
     ReputationTool,
     ReputationVerdict,
+    SandboxPageTool,
+    SandboxProvider,
     ToolObservation,
     URLContext,
     URLFeatureTool,
 )
 
-
 _BASE_RISK_SCORE = 8
 _UNKNOWN_RISK_SCORE = 50
 
 
+class Orchestrator(Protocol):
+    def investigate(
+        self,
+        context: URLContext,
+        tools: Mapping[str, InspectableTool],
+        *,
+        max_tool_calls: int,
+        require_sandbox: bool,
+    ) -> Tuple[DeepSeekDecision, Tuple[ToolObservation, ...]]:
+        ...
+
+
 class URLRiskAgent:
-    """A deterministic, bounded Agent that reasons over sanitised evidence."""
+    """Tool-assisted Agent with deterministic output and safety guardrails."""
 
     def __init__(
         self,
         reputation_provider: Optional[ReputationProvider] = None,
-        max_tool_calls: int = 2,
+        sandbox_provider: Optional[SandboxProvider] = None,
+        orchestrator: Optional[Orchestrator] = None,
+        *,
+        max_tool_calls: int = 3,
+        require_sandbox: bool = True,
     ) -> None:
         if max_tool_calls < 1:
             raise ValueError("max_tool_calls must be at least 1")
-        self._feature_tool = URLFeatureTool()
-        self._reputation_tool = (
-            ReputationTool(reputation_provider) if reputation_provider is not None else None
-        )
+        if require_sandbox and sandbox_provider is not None and max_tool_calls < 2:
+            raise ValueError(
+                "max_tool_calls must be at least 2 when sandbox inspection is required"
+            )
+        tools: dict[str, InspectableTool] = {}
+        feature_tool = URLFeatureTool()
+        tools[feature_tool.name] = feature_tool
+        if reputation_provider is not None:
+            reputation_tool = ReputationTool(reputation_provider)
+            tools[reputation_tool.name] = reputation_tool
+        if sandbox_provider is not None:
+            sandbox_tool = SandboxPageTool(sandbox_provider)
+            tools[sandbox_tool.name] = sandbox_tool
+        self._tools = tools
+        self._orchestrator = orchestrator
         self._max_tool_calls = max_tool_calls
+        self._require_sandbox = require_sandbox and sandbox_provider is not None
 
     def analyze_url(self, url: str) -> dict:
-        """Return the frozen eight-field Agent result for a normalised URL."""
+        """Return the frozen eight-field backend result."""
 
         try:
             context = URLContext.from_url(url)
@@ -47,105 +77,176 @@ class URLRiskAgent:
                 final_url=None,
                 evidence=(
                     EvidenceItem(
-                        source="agent",
-                        code="invalid_agent_input",
-                        severity="unknown",
-                        description=(
-                            "The Agent did not receive a valid normalised HTTP or HTTPS URL."
-                        ),
+                        "agent",
+                        "invalid_agent_input",
+                        "unknown",
+                        "The Agent did not receive a valid normalised HTTP or HTTPS URL.",
                     ),
                 ),
             ).to_dict()
 
-        observations: List[ToolObservation] = []
-        observations.append(self._run_tool(self._feature_tool, context))
+        if self._orchestrator is not None:
+            try:
+                decision, observations = self._orchestrator.investigate(
+                    context,
+                    self._tools,
+                    max_tool_calls=self._max_tool_calls,
+                    require_sandbox=self._require_sandbox,
+                )
+                return self._finalize_llm_decision(
+                    context, decision, observations
+                ).to_dict()
+            except Exception:
+                observations = self._run_fallback_tools(context)
+                observations += (
+                    ToolObservation(
+                        source="deepseek",
+                        status="error",
+                        score_delta=0,
+                        evidence=(
+                            EvidenceItem(
+                                "deepseek",
+                                "deepseek_unavailable",
+                                "unknown",
+                                "The AI orchestration service was unavailable, so a guarded fallback assessment was used.",
+                            ),
+                        ),
+                    ),
+                )
+                return self._fallback_decide(context, observations).to_dict()
 
-        provisional_score = _clamp_score(
-            _BASE_RISK_SCORE + sum(item.score_delta for item in observations)
-        )
-        tool_calls = 1
+        return self._fallback_decide(
+            context, self._run_fallback_tools(context)
+        ).to_dict()
 
-        # Strong structural evidence is sufficient to stop. Otherwise, use the
-        # optional approved reputation source when the bounded budget permits.
-        if (
-            provisional_score < 70
-            and self._reputation_tool is not None
-            and tool_calls < self._max_tool_calls
+    def _run_fallback_tools(self, context: URLContext) -> Tuple[ToolObservation, ...]:
+        observations = []
+        for name in (
+            "inspect_url_structure",
+            "lookup_url_reputation",
+            "inspect_page_in_sandbox",
         ):
-            observations.append(self._run_tool(self._reputation_tool, context))
-
-        return self._decide(context, observations).to_dict()
+            tool = self._tools.get(name)
+            if tool is not None:
+                observations.append(self._run_tool(name, tool, context))
+        return tuple(observations)
 
     @staticmethod
-    def _run_tool(tool: object, context: URLContext) -> ToolObservation:
-        source = getattr(tool, "name", "tool")
+    def _run_tool(
+        name: str, tool: InspectableTool, context: URLContext
+    ) -> ToolObservation:
         try:
-            return tool.inspect(context)  # type: ignore[attr-defined]
+            return tool.inspect(context)
         except TimeoutError:
             return ToolObservation(
-                source=source,
-                status="timeout",
-                score_delta=0,
-                evidence=(
+                name,
+                "timeout",
+                0,
+                (
                     EvidenceItem(
-                        source=source,
-                        code="tool_timeout",
-                        severity="unknown",
-                        description="An approved evidence tool timed out.",
+                        name,
+                        "tool_timeout",
+                        "unknown",
+                        "An approved evidence tool timed out.",
                     ),
                 ),
             )
         except Exception:
             return ToolObservation(
-                source=source,
-                status="error",
-                score_delta=0,
-                evidence=(
+                name,
+                "error",
+                0,
+                (
                     EvidenceItem(
-                        source=source,
-                        code="tool_unavailable",
-                        severity="unknown",
-                        description="An approved evidence tool was unavailable.",
+                        name,
+                        "tool_unavailable",
+                        "unknown",
+                        "An approved evidence tool was unavailable.",
                     ),
                 ),
             )
 
-    def _decide(
+    def _finalize_llm_decision(
+        self,
+        context: URLContext,
+        decision: DeepSeekDecision,
+        observations: Sequence[ToolObservation],
+    ) -> AgentResult:
+        evidence = tuple(item for obs in observations for item in obs.evidence)
+        level = decision.risk_level
+        score = _clamp_score(decision.risk_score)
+        confirmed_malicious = _confirmed_malicious(observations)
+        sandbox_ok = _sandbox_succeeded(observations)
+        high_evidence = [item for item in evidence if item.severity == "high"]
+        medium_evidence = [item for item in evidence if item.severity == "medium"]
+        successful_tools = [obs for obs in observations if obs.status == "ok"]
+        degraded = _critical_evidence_degraded(observations, sandbox_ok)
+
+        if confirmed_malicious:
+            level, score = RiskLevel.HIGH, max(score, 85)
+        elif self._require_sandbox and not sandbox_ok:
+            level, score = RiskLevel.UNKNOWN, _UNKNOWN_RISK_SCORE
+        elif not successful_tools:
+            level, score = RiskLevel.UNKNOWN, _UNKNOWN_RISK_SCORE
+        elif degraded and not high_evidence:
+            level, score = RiskLevel.UNKNOWN, _UNKNOWN_RISK_SCORE
+        elif level is RiskLevel.HIGH and not high_evidence:
+            level, score = RiskLevel.UNKNOWN, _UNKNOWN_RISK_SCORE
+        elif level is RiskLevel.LOW and high_evidence:
+            level, score = RiskLevel.MEDIUM, max(score, 45)
+        elif level is RiskLevel.LOW and medium_evidence:
+            level, score = RiskLevel.MEDIUM, max(score, 30)
+
+        score = _align_score(level, score)
+        prediction = (
+            1 if level is RiskLevel.HIGH else 0 if level is RiskLevel.LOW else None
+        )
+        # Public prose is deterministic and evidence-linked. The model controls
+        # bounded tool selection and proposes a score/level, but page text cannot
+        # make arbitrary claims appear in the backend response.
+        return AgentResult(
+            input_url=context.original_url,
+            final_url=_final_url_from_observations(context.original_url, observations),
+            binary_prediction=prediction,
+            risk_level=level,
+            risk_score=score,
+            summary=_summary_for(level, evidence),
+            evidence=evidence,
+            recommendation=_recommendation_for(level),
+        )
+
+    def _fallback_decide(
         self,
         context: URLContext,
         observations: Sequence[ToolObservation],
     ) -> AgentResult:
+        evidence = tuple(item for obs in observations for item in obs.evidence)
         score = _clamp_score(
-            _BASE_RISK_SCORE + sum(observation.score_delta for observation in observations)
+            _BASE_RISK_SCORE + sum(obs.score_delta for obs in observations)
         )
-        evidence = tuple(
-            item for observation in observations for item in observation.evidence
-        )
-        malicious = any(
-            observation.verdict is ReputationVerdict.MALICIOUS
-            for observation in observations
-        )
-        degraded_evidence = any(
-            observation.status in {"timeout", "error", "unknown"}
-            for observation in observations
-        )
+        malicious = _confirmed_malicious(observations)
+        sandbox_ok = _sandbox_succeeded(observations)
+        successful_tools = [obs for obs in observations if obs.status == "ok"]
+        degraded = _critical_evidence_degraded(observations, sandbox_ok)
 
         if malicious:
-            score = max(score, 85)
             level = RiskLevel.HIGH
-        elif degraded_evidence and score < 70:
-            return self._unknown_result(
-                input_url=context.original_url,
-                final_url=context.original_url,
-                evidence=evidence,
-            )
+            score = max(score, 85)
+        elif self._require_sandbox and not sandbox_ok:
+            level, score = RiskLevel.UNKNOWN, _UNKNOWN_RISK_SCORE
+        elif not successful_tools:
+            level, score = RiskLevel.UNKNOWN, _UNKNOWN_RISK_SCORE
+        elif degraded and score < 70:
+            level, score = RiskLevel.UNKNOWN, _UNKNOWN_RISK_SCORE
         else:
             level = _risk_level_for_score(score)
-
-        prediction = 1 if level is RiskLevel.HIGH else 0 if level is RiskLevel.LOW else None
+        score = _align_score(level, score)
+        prediction = (
+            1 if level is RiskLevel.HIGH else 0 if level is RiskLevel.LOW else None
+        )
         return AgentResult(
             input_url=context.original_url,
-            final_url=context.original_url,
+            final_url=_final_url_from_observations(context.original_url, observations),
             binary_prediction=prediction,
             risk_level=level,
             risk_score=score,
@@ -175,8 +276,69 @@ class URLRiskAgent:
         )
 
 
+def _confirmed_malicious(observations: Sequence[ToolObservation]) -> bool:
+    return any(
+        observation.verdict is ReputationVerdict.MALICIOUS
+        or (
+            observation.source == "lookup_url_reputation"
+            and any(
+                item.code == "confirmed_malicious" for item in observation.evidence
+            )
+        )
+        for observation in observations
+    )
+
+
+def _sandbox_succeeded(observations: Sequence[ToolObservation]) -> bool:
+    return any(
+        observation.source == "inspect_page_in_sandbox"
+        and observation.status == "ok"
+        for observation in observations
+    )
+
+
+def _critical_evidence_degraded(
+    observations: Sequence[ToolObservation], sandbox_ok: bool
+) -> bool:
+    for observation in observations:
+        if observation.status in {"timeout", "error"}:
+            return True
+        if (
+            observation.source == "inspect_page_in_sandbox"
+            and observation.status != "ok"
+        ):
+            return True
+        if (
+            observation.source == "lookup_url_reputation"
+            and observation.status == "unknown"
+            and not sandbox_ok
+        ):
+            return True
+    return False
+
+
+def _final_url_from_observations(
+    default: str, observations: Sequence[ToolObservation]
+) -> str:
+    for observation in reversed(observations):
+        value = observation.details.get("final_url")
+        if isinstance(value, str) and value:
+            return value
+    return default
+
+
 def _clamp_score(score: int) -> int:
     return max(0, min(100, int(score)))
+
+
+def _align_score(level: RiskLevel, score: int) -> int:
+    if level is RiskLevel.UNKNOWN:
+        return _UNKNOWN_RISK_SCORE
+    if level is RiskLevel.HIGH:
+        return max(70, score)
+    if level is RiskLevel.MEDIUM:
+        return min(69, max(30, score))
+    return min(29, score)
 
 
 def _risk_level_for_score(score: int) -> RiskLevel:
@@ -189,26 +351,29 @@ def _risk_level_for_score(score: int) -> RiskLevel:
 
 def _summary_for(level: RiskLevel, evidence: Sequence[EvidenceItem]) -> str:
     material = [
-        item.description
-        for item in evidence
-        if item.severity in {"medium", "high"}
+        item.description for item in evidence if item.severity in {"medium", "high"}
     ][:2]
+    detail = " ".join(material)
     if level is RiskLevel.HIGH:
-        detail = " ".join(material)
         return (
-            "The URL has strong risk indicators. " + detail
+            "The URL has strong evidence of risk. " + detail
             if detail
             else "The URL has strong evidence associated with malicious activity."
         )
     if level is RiskLevel.MEDIUM:
-        detail = " ".join(material)
         return (
             "The URL has suspicious characteristics that require caution. " + detail
             if detail
             else "The URL has suspicious characteristics that require caution."
         )
+    if level is RiskLevel.UNKNOWN:
+        return (
+            "The available live evidence was insufficient or degraded, so the URL "
+            "could not be assessed reliably."
+        )
     return (
-        "No strong suspicious URL-structure indicators were detected in this limited analysis."
+        "No strong suspicious indicators were observed in the completed checks; "
+        "this does not guarantee the destination is safe."
     )
 
 
@@ -220,19 +385,56 @@ def _recommendation_for(level: RiskLevel) -> str:
         )
     if level is RiskLevel.MEDIUM:
         return (
-            "Open the link only if you expected it, and verify the domain before entering "
-            "sensitive information."
+            "Proceed only if you expected the link, and independently verify the domain "
+            "before entering sensitive information."
+        )
+    if level is RiskLevel.UNKNOWN:
+        return (
+            "Do not treat this result as safe. Verify the link independently or repeat "
+            "the analysis later."
         )
     return (
-        "The link appears low risk based on available evidence. Verify the destination "
-        "before entering sensitive information."
+        "The completed checks found no strong indicators, but you should still verify "
+        "the destination before entering sensitive information."
     )
 
 
-_DEFAULT_AGENT = URLRiskAgent()
+_DEFAULT_AGENT: Optional[URLRiskAgent] = None
+_DEFAULT_AGENT_BUILD_FAILED = False
 
 
 def analyze_url(url: str) -> dict:
     """Stable function used by the FastAPI ``AgentService`` adapter."""
 
-    return _DEFAULT_AGENT.analyze_url(url)
+    global _DEFAULT_AGENT, _DEFAULT_AGENT_BUILD_FAILED
+    if _DEFAULT_AGENT is None and not _DEFAULT_AGENT_BUILD_FAILED:
+        try:
+            from .factory import build_agent_from_env
+
+            _DEFAULT_AGENT = build_agent_from_env()
+        except Exception:
+            _DEFAULT_AGENT_BUILD_FAILED = True
+    if _DEFAULT_AGENT is not None:
+        return _DEFAULT_AGENT.analyze_url(url)
+
+    try:
+        context = URLContext.from_url(url)
+        final_url: Optional[str] = context.original_url
+        input_url = context.original_url
+        evidence_code = "agent_configuration_unavailable"
+        description = (
+            "The configured Agent integrations could not be initialised, so no risk "
+            "assessment was attempted."
+        )
+    except (InvalidAgentInput, TypeError, ValueError):
+        final_url = None
+        input_url = url if isinstance(url, str) else ""
+        evidence_code = "invalid_agent_input"
+        description = (
+            "The Agent did not receive a valid normalised HTTP or HTTPS URL."
+        )
+    return URLRiskAgent._unknown_result(
+        input_url=input_url,
+        final_url=final_url,
+        evidence=(EvidenceItem("agent", evidence_code, "unknown", description),),
+    ).to_dict()

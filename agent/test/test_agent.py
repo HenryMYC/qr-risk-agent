@@ -160,15 +160,15 @@ class AgentSafetyAndMappingTests(unittest.TestCase):
         self.assertEqual(output["risk_score"], 50)
         self.assertIsNone(output["final_url"])
 
-    def test_strong_structural_evidence_stops_before_reputation_call(self) -> None:
-        provider = StubReputationProvider(failure=AssertionError("must not be called"))
+    def test_strong_structural_evidence_remains_high_when_reputation_fails(self) -> None:
+        provider = StubReputationProvider(failure=ConnectionError("fixture unavailable"))
         output = URLRiskAgent(provider).analyze_url(
             "http://user:pass@192.0.2.20:8080/account/login"
         )
 
         validate_agent_output(output)
         self.assertEqual(output["risk_level"], "high")
-        self.assertEqual(provider.calls, 0)
+        self.assertEqual(provider.calls, 1)
 
     def test_medium_result_does_not_force_binary_prediction(self) -> None:
         output = analyze_url("http://example.com/account/login")

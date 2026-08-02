@@ -1,0 +1,30 @@
+services:
+  sandbox-worker:
+    build:
+      context: .
+      dockerfile: docker/sandbox/Dockerfile
+    env_file:
+      - sandbox_worker/.env
+    expose:
+      - "9000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 768m
+    cpus: 1.0
+    init: true
+    shm_size: "1gb"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    # Add an infrastructure egress firewall or proxy that blocks private,
+    # link-local, loopback, reserved and metadata networks. The Python policy is
+    # defense in depth and cannot by itself eliminate DNS rebinding.

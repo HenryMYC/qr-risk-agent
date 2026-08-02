@@ -39,6 +39,10 @@ REQUIRED_OUTPUT_KEYS: Tuple[str, ...] = (
     "evidence",
     "recommendation",
 )
+REQUIRED_EVIDENCE_KEYS = frozenset({"source", "code", "severity", "description"})
+ALLOWED_EVIDENCE_SEVERITIES = frozenset(
+    {"info", "low", "medium", "high", "unknown"}
+)
 
 
 class AgentOutputValidationError(ValueError):
@@ -53,6 +57,16 @@ class EvidenceItem:
     code: str
     severity: str
     description: str
+
+    def __post_init__(self) -> None:
+        if not self.source.strip():
+            raise ValueError("Evidence source must be non-empty")
+        if not self.code.strip():
+            raise ValueError("Evidence code must be non-empty")
+        if self.severity not in ALLOWED_EVIDENCE_SEVERITIES:
+            raise ValueError("Unsupported evidence severity")
+        if not self.description.strip():
+            raise ValueError("Evidence description must be non-empty")
 
     def to_dict(self) -> Dict[str, str]:
         return {
@@ -131,8 +145,22 @@ def validate_agent_output(value: Mapping[str, Any]) -> None:
         raise AgentOutputValidationError("summary must be a non-empty string")
 
     evidence = value["evidence"]
-    if not isinstance(evidence, list) or any(not isinstance(item, dict) for item in evidence):
+    if not isinstance(evidence, list):
         raise AgentOutputValidationError("evidence must be an array of objects")
+    for index, item in enumerate(evidence):
+        if not isinstance(item, dict):
+            raise AgentOutputValidationError(f"evidence[{index}] must be an object")
+        if set(item) != REQUIRED_EVIDENCE_KEYS:
+            raise AgentOutputValidationError(
+                f"evidence[{index}] must contain exactly: "
+                + ", ".join(sorted(REQUIRED_EVIDENCE_KEYS))
+            )
+        if any(not isinstance(item[key], str) for key in REQUIRED_EVIDENCE_KEYS):
+            raise AgentOutputValidationError(f"evidence[{index}] values must be strings")
+        if item["severity"] not in ALLOWED_EVIDENCE_SEVERITIES:
+            raise AgentOutputValidationError(f"evidence[{index}] has invalid severity")
+        if any(not item[key].strip() for key in REQUIRED_EVIDENCE_KEYS):
+            raise AgentOutputValidationError(f"evidence[{index}] values must be non-empty")
 
     recommendation = value["recommendation"]
     if not isinstance(recommendation, str) or not recommendation.strip():
