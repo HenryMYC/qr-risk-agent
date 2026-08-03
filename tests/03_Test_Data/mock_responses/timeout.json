@@ -1,0 +1,9 @@
+{
+  "success": false,
+  "error": {
+    "code": "AGENT_TIMEOUT",
+    "message": "The URL analysis timed out. Please try again.",
+    "retryable": true
+  }
+}
+
