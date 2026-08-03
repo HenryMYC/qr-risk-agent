@@ -1,9 +1,0 @@
-{
-  "success": false,
-  "error": {
-    "code": "AGENT_INVALID_OUTPUT",
-    "message": "The analysis service returned an invalid response.",
-    "retryable": true
-  }
-}
-
