@@ -20,6 +20,7 @@ Current decision: `Not Ready`
 
 ## Open Blockers
 
+- `BLOCK-MAIN-INTEGRATION`: Team confirmed `main` as the integration baseline, but `main@3067de1` does not contain runnable frontend, backend, or Agent implementation yet.
 - `DATA-004`: Demo CSV image paths point to the evaluation folder instead of the demo folder.
 - `DATA-003`: Validation result `actual` columns are not filled yet.
 - `FE-001`: Frontend detailed result display for low, medium, high, and unknown states is not verified yet.
