@@ -13,6 +13,7 @@ Current decision: `Not Ready`
 - [ ] `E2E-06` Agent timeout retry path passed.
 - [ ] `E2E-09` deployed smoke test passed.
 - [ ] Frontend, backend, and Agent response schemas match.
+- [ ] Frontend result states and timeout retry interaction passed.
 - [ ] Demo data is fixed and verified.
 - [ ] README clean clone verification passed.
 - [ ] Evidence is archived under `testing/05_Evidence/`.
@@ -21,6 +22,8 @@ Current decision: `Not Ready`
 
 - `DATA-004`: Demo CSV image paths point to the evaluation folder instead of the demo folder.
 - `DATA-003`: Validation result `actual` columns are not filled yet.
+- `FE-001`: Frontend detailed result display for low, medium, high, and unknown states is not verified yet.
+- `FE-002`: Frontend timeout Retry interaction is not implemented or verified yet.
 - `BLOCK-REAL-AGENT`: Agent branch tests pass, but full backend integration and E2E Real Agent flow are not verified yet.
 - `BLOCK-DEPLOYMENT`: Deployment smoke test cannot run yet.
 - `BLOCK-README`: README recovery test cannot run yet.
