@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { FileCheck2, FileImage, Link2, LoaderCircle, Upload, X } from 'lucide-react';
-import { ApiClientError, apiClient } from '../services/apiClient';
+import { apiClient } from '../services/apiClient';
+import { toErrorDetail } from '../services/errorPresentation';
 import { validateQrFile, validateUrlInput } from '../services/inputValidation';
-import type { AnalysisResult } from '../types/api';
+import type { AnalysisResult, ErrorDetail } from '../types/api';
+import { AnalysisError } from './AnalysisError';
 
 type InputMode = 'url' | 'qr';
 type SubmissionState = 'idle' | 'loading' | 'success' | 'error';
@@ -14,6 +16,7 @@ export interface AnalysisClient {
 
 interface AnalysisInputProps {
   client?: AnalysisClient;
+  onAnalysisAttempt?: () => void;
   onSuccess?: (result: AnalysisResult) => void;
   onError?: (error: unknown) => void;
 }
@@ -24,13 +27,9 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function getErrorMessage(error: unknown): string {
-  if (error instanceof ApiClientError) return error.detail.message;
-  return 'The analysis could not be completed. Please try again.';
-}
-
 export function AnalysisInput({
   client = apiClient,
+  onAnalysisAttempt,
   onSuccess,
   onError,
 }: AnalysisInputProps) {
@@ -38,6 +37,7 @@ export function AnalysisInput({
   const [url, setUrl] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [feedback, setFeedback] = useState('');
+  const [errorDetail, setErrorDetail] = useState<ErrorDetail | null>(null);
   const [state, setState] = useState<SubmissionState>('idle');
   const requestInFlight = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -46,6 +46,7 @@ export function AnalysisInput({
   function resetFeedback() {
     if (!isLoading) setState('idle');
     setFeedback('');
+    setErrorDetail(null);
   }
 
   function changeMode(nextMode: InputMode) {
@@ -81,12 +82,13 @@ export function AnalysisInput({
     setFile(nextFile);
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitCurrentInput() {
     if (requestInFlight.current) return;
 
     setFeedback('');
+    setErrorDetail(null);
     setState('idle');
+    onAnalysisAttempt?.();
 
     if (mode === 'url') {
       const validation = validateUrlInput(url);
@@ -116,12 +118,18 @@ export function AnalysisInput({
       setFeedback('Analysis complete. Results are ready to display.');
       onSuccess?.(result);
     } catch (error) {
+      const detail = toErrorDetail(error);
       setState('error');
-      setFeedback(getErrorMessage(error));
+      setErrorDetail(detail);
       onError?.(error);
     } finally {
       requestInFlight.current = false;
     }
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await submitCurrentInput();
   }
 
   return (
@@ -229,11 +237,15 @@ export function AnalysisInput({
         <p
           className={`form-feedback${state === 'error' ? ' is-error' : ''}${state === 'success' ? ' is-success' : ''}`}
           aria-live="polite"
-          role={state === 'error' ? 'alert' : undefined}
+          role={state === 'error' && feedback !== '' ? 'alert' : undefined}
         >
           {feedback}
         </p>
       </form>
+
+      {errorDetail ? (
+        <AnalysisError error={errorDetail} onRetry={() => void submitCurrentInput()} />
+      ) : null}
     </section>
   );
 }

@@ -43,10 +43,21 @@ npm run test:watch # Run tests in watch mode
 npm run preview   # Preview the production build locally
 ```
 
-Frontend test specifications are in `testing/Frontend_Test_Cases.md`. The
-current automated foundation tests cover input validation, Mock response
-shape, and API request/error contracts. UI acceptance cases remain `Not Run`
-until the corresponding workflow is implemented.
+Frontend test specifications are in `testing/Frontend_Test_Cases.md`. Tests are
+next to the relevant source modules in `src/`, with shared setup in
+`src/test/setup.ts`. The current automated suite covers input validation, Mock
+response shape, API request/error contracts, the URL and QR input workflow,
+result mapping, Unknown handling, user-facing errors, Retry preservation, and
+long-value layout guards.
+
+Run the complete suite with:
+
+```bash
+npm test
+```
+
+At the Stage 4 baseline, 29 tests pass. Narrow-viewport visual evidence is
+recorded separately from the unit test suite.
 
 ## API client foundation
 

@@ -1,7 +1,16 @@
+import { useState } from 'react';
 import './styles.css';
-import { AnalysisInput } from './components/AnalysisInput';
+import { AnalysisInput, type AnalysisClient } from './components/AnalysisInput';
+import { AnalysisResultCard } from './components/AnalysisResultCard';
+import type { AnalysisResult } from './types/api';
 
-function App() {
+interface AppProps {
+  client?: AnalysisClient;
+}
+
+function App({ client }: AppProps) {
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -17,7 +26,13 @@ function App() {
         <div className="workspace-intro">
           <p>Check a destination before you open it.</p>
         </div>
-        <AnalysisInput />
+        <AnalysisInput
+          client={client}
+          onAnalysisAttempt={() => setResult(null)}
+          onSuccess={setResult}
+          onError={() => setResult(null)}
+        />
+        {result ? <AnalysisResultCard result={result} /> : null}
       </main>
     </div>
   );

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AnalysisInput, type AnalysisClient } from './AnalysisInput';
 import { mockResponses } from '../mocks/apiResponses';
+import { ApiClientError } from '../services/apiClient';
 
 function createClient() {
   const client: AnalysisClient = {
@@ -122,5 +123,49 @@ describe('AnalysisInput', () => {
 
     deferred.resolve(mockResponses.low);
     await waitFor(() => expect(screen.getByText('Analysis complete. Results are ready to display.')).toBeInTheDocument());
+  });
+
+  it('FE-T09: retries a timeout with the original URL', async () => {
+    const user = userEvent.setup();
+    const client: AnalysisClient = {
+      analyzeUrl: vi
+        .fn()
+        .mockRejectedValueOnce(new ApiClientError(mockResponses.timeout.error, 504))
+        .mockResolvedValueOnce(mockResponses.low),
+      analyzeQr: vi.fn(),
+    };
+    render(<AnalysisInput client={client} />);
+
+    await user.type(screen.getByLabelText('Website URL'), 'https://retry.example.com/path');
+    await user.click(screen.getByRole('button', { name: 'Analyze URL' }));
+    expect(await screen.findByRole('button', { name: 'Retry analysis' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('took too long');
+
+    await user.click(screen.getByRole('button', { name: 'Retry analysis' }));
+    await waitFor(() => expect(client.analyzeUrl).toHaveBeenCalledTimes(2));
+    expect(client.analyzeUrl).toHaveBeenNthCalledWith(2, 'https://retry.example.com/path');
+  });
+
+  it('preserves the selected QR file when retrying a timeout', async () => {
+    const user = userEvent.setup();
+    const client: AnalysisClient = {
+      analyzeUrl: vi.fn(),
+      analyzeQr: vi
+        .fn()
+        .mockRejectedValueOnce(new ApiClientError(mockResponses.timeout.error, 504))
+        .mockResolvedValueOnce(mockResponses.low),
+    };
+    render(<AnalysisInput client={client} />);
+
+    await user.click(screen.getByRole('button', { name: 'Upload QR image' }));
+    const file = new File(['qr image'], 'retry.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('QR image file'), { target: { files: [file] } });
+    await user.click(screen.getByRole('button', { name: 'Analyze QR image' }));
+    await screen.findByRole('button', { name: 'Retry analysis' });
+
+    await user.click(screen.getByRole('button', { name: 'Retry analysis' }));
+    await waitFor(() => expect(client.analyzeQr).toHaveBeenCalledTimes(2));
+    expect(client.analyzeQr).toHaveBeenNthCalledWith(2, file);
+    expect(screen.getByText('retry.png')).toBeInTheDocument();
   });
 });
