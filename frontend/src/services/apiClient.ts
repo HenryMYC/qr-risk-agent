@@ -1,6 +1,5 @@
 import type {
   AnalysisResult,
-  AnalyzeUrlRequest,
   ErrorDetail,
   ErrorResponse,
   HealthResponse,
@@ -61,21 +60,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const apiClient = {
   health(): Promise<HealthResponse> {
     return request<HealthResponse>('/api/health');
-  },
-
-  analyzeUrl(url: string): Promise<AnalysisResult> {
-    const body: AnalyzeUrlRequest = {
-      url,
-      source: 'manual_input',
-    };
-
-    return request<AnalysisResult>('/api/analyze-url', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
   },
 
   analyzeQr(file: File): Promise<AnalysisResult> {

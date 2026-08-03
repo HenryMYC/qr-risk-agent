@@ -7,7 +7,6 @@ import { ApiClientError } from '../services/apiClient';
 
 function createClient() {
   const client: AnalysisClient = {
-    analyzeUrl: vi.fn().mockResolvedValue(mockResponses.low),
     analyzeQr: vi.fn().mockResolvedValue(mockResponses.low),
   };
 
@@ -24,38 +23,24 @@ function createDeferred<T>() {
 }
 
 describe('AnalysisInput', () => {
-  it('FE-T02: rejects an empty URL without calling the API client', async () => {
-    const user = userEvent.setup();
-    const client = createClient();
-    render(<AnalysisInput client={client} />);
-
-    await user.click(screen.getByRole('button', { name: 'Analyze URL' }));
-
-    expect(client.analyzeUrl).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a URL before starting the analysis.');
-  });
-
-  it('FE-T03: rejects unsupported URL protocols before submission', async () => {
-    const user = userEvent.setup();
-    const client = createClient();
-    render(<AnalysisInput client={client} />);
-
-    await user.type(screen.getByLabelText('Website URL'), 'ftp://example.com');
-    await user.click(screen.getByRole('button', { name: 'Analyze URL' }));
-
-    expect(client.analyzeUrl).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('http:// or https://');
-  });
-
-  it('keeps URL and QR inputs mutually exclusive', async () => {
-    const user = userEvent.setup();
+  it('FE-T03: exposes only the QR upload workflow', () => {
     render(<AnalysisInput client={createClient()} />);
 
-    await user.type(screen.getByLabelText('Website URL'), 'https://example.com');
-    await user.click(screen.getByRole('button', { name: 'Upload QR image' }));
-
-    expect(screen.queryByLabelText('Website URL')).not.toBeInTheDocument();
     expect(screen.getByLabelText('QR image file')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Analyze QR image' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Website URL')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Analyze URL' })).not.toBeInTheDocument();
+  });
+
+  it('FE-T02: rejects submission without a QR image', async () => {
+    const user = userEvent.setup();
+    const client = createClient();
+    render(<AnalysisInput client={client} />);
+
+    await user.click(screen.getByRole('button', { name: 'Analyze QR image' }));
+
+    expect(client.analyzeQr).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a PNG, JPG, or JPEG QR code image.');
   });
 
   it('FE-T04: shows a valid file and sends it once through the QR client', async () => {
@@ -63,7 +48,6 @@ describe('AnalysisInput', () => {
     const client = createClient();
     render(<AnalysisInput client={client} />);
 
-    await user.click(screen.getByRole('button', { name: 'Upload QR image' }));
     const file = new File(['qr image'], 'sample.png', { type: 'image/png' });
     fireEvent.change(screen.getByLabelText('QR image file'), { target: { files: [file] } });
 
@@ -80,7 +64,6 @@ describe('AnalysisInput', () => {
     const client = createClient();
     render(<AnalysisInput client={client} />);
 
-    await user.click(screen.getByRole('button', { name: 'Upload QR image' }));
     const file = new File(['pdf'], 'document.pdf', { type: 'application/pdf' });
     fireEvent.change(screen.getByLabelText('QR image file'), { target: { files: [file] } });
 
@@ -89,12 +72,10 @@ describe('AnalysisInput', () => {
     expect(client.analyzeQr).not.toHaveBeenCalled();
   });
 
-  it('rejects a file that exceeds the frontend size limit', async () => {
-    const user = userEvent.setup();
+  it('rejects a file that exceeds the frontend size limit', () => {
     const client = createClient();
     render(<AnalysisInput client={client} />);
 
-    await user.click(screen.getByRole('button', { name: 'Upload QR image' }));
     const file = new File(['small placeholder'], 'large.png', { type: 'image/png' });
     Object.defineProperty(file, 'size', { value: 5 * 1024 * 1024 + 1 });
     fireEvent.change(screen.getByLabelText('QR image file'), { target: { files: [file] } });
@@ -107,49 +88,27 @@ describe('AnalysisInput', () => {
     const user = userEvent.setup();
     const deferred = createDeferred<typeof mockResponses.low>();
     const client: AnalysisClient = {
-      analyzeUrl: vi.fn().mockReturnValue(deferred.promise),
-      analyzeQr: vi.fn(),
+      analyzeQr: vi.fn().mockReturnValue(deferred.promise),
     };
     render(<AnalysisInput client={client} />);
 
-    await user.type(screen.getByLabelText('Website URL'), 'https://example.com');
-    const submitButton = screen.getByRole('button', { name: 'Analyze URL' });
+    const file = new File(['qr image'], 'loading.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('QR image file'), { target: { files: [file] } });
+    const submitButton = screen.getByRole('button', { name: 'Analyze QR image' });
     await user.click(submitButton);
 
     await waitFor(() => expect(submitButton).toBeDisabled());
     expect(screen.getByRole('button', { name: 'Analyzing...' })).toBeDisabled();
     fireEvent.click(submitButton);
-    expect(client.analyzeUrl).toHaveBeenCalledTimes(1);
+    expect(client.analyzeQr).toHaveBeenCalledTimes(1);
 
     deferred.resolve(mockResponses.low);
     await waitFor(() => expect(screen.getByText('Analysis complete. Results are ready to display.')).toBeInTheDocument());
   });
 
-  it('FE-T09: retries a timeout with the original URL', async () => {
+  it('FE-T09: preserves the selected QR file when retrying a timeout', async () => {
     const user = userEvent.setup();
     const client: AnalysisClient = {
-      analyzeUrl: vi
-        .fn()
-        .mockRejectedValueOnce(new ApiClientError(mockResponses.timeout.error, 504))
-        .mockResolvedValueOnce(mockResponses.low),
-      analyzeQr: vi.fn(),
-    };
-    render(<AnalysisInput client={client} />);
-
-    await user.type(screen.getByLabelText('Website URL'), 'https://retry.example.com/path');
-    await user.click(screen.getByRole('button', { name: 'Analyze URL' }));
-    expect(await screen.findByRole('button', { name: 'Retry analysis' })).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('took too long');
-
-    await user.click(screen.getByRole('button', { name: 'Retry analysis' }));
-    await waitFor(() => expect(client.analyzeUrl).toHaveBeenCalledTimes(2));
-    expect(client.analyzeUrl).toHaveBeenNthCalledWith(2, 'https://retry.example.com/path');
-  });
-
-  it('preserves the selected QR file when retrying a timeout', async () => {
-    const user = userEvent.setup();
-    const client: AnalysisClient = {
-      analyzeUrl: vi.fn(),
       analyzeQr: vi
         .fn()
         .mockRejectedValueOnce(new ApiClientError(mockResponses.timeout.error, 504))
@@ -157,11 +116,11 @@ describe('AnalysisInput', () => {
     };
     render(<AnalysisInput client={client} />);
 
-    await user.click(screen.getByRole('button', { name: 'Upload QR image' }));
     const file = new File(['qr image'], 'retry.png', { type: 'image/png' });
     fireEvent.change(screen.getByLabelText('QR image file'), { target: { files: [file] } });
     await user.click(screen.getByRole('button', { name: 'Analyze QR image' }));
-    await screen.findByRole('button', { name: 'Retry analysis' });
+    expect(await screen.findByRole('button', { name: 'Retry analysis' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('took too long');
 
     await user.click(screen.getByRole('button', { name: 'Retry analysis' }));
     await waitFor(() => expect(client.analyzeQr).toHaveBeenCalledTimes(2));
