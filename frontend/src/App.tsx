@@ -21,10 +21,10 @@ function App({ client }: AppProps) {
           <p className="app-kicker">FIT5238 Iteration 1</p>
           <h1>QR Risk Agent</h1>
         </div>
-      </header>
+        </header>
       <main className="app-main" aria-label="QR risk analysis application">
         <div className="workspace-intro">
-          <p>Check a destination before you open it.</p>
+          <p>Upload a QR code image to check its destination before you open it.</p>
         </div>
         <AnalysisInput
           client={client}

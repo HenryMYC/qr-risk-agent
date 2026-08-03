@@ -60,6 +60,8 @@ Create local environment files from the committed examples:
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
+cp agent/.env.example agent/.env
+cp sandbox_worker/.env.example sandbox_worker/.env
 ```
 
 Real `.env` files, API keys, tokens, and passwords must stay on the local machine or in the deployment platform's protected environment variables. Do not share credentials through GitLab, Trello, shared documents, or normal group messages.

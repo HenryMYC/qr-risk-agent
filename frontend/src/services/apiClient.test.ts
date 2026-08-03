@@ -14,23 +14,6 @@ describe('API client contract foundation', () => {
     vi.restoreAllMocks();
   });
 
-  it('FE-T01: sends one URL request with the frozen JSON contract', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(mockResponses.low));
-    vi.stubGlobal('fetch', fetchMock);
-
-    await apiClient.analyzeUrl('https://www.monash.edu');
-
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:8000/api/analyze-url',
-      expect.objectContaining({
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: 'https://www.monash.edu', source: 'manual_input' }),
-      }),
-    );
-  });
-
   it('FE-T04: sends a QR image in the frozen multipart field', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(mockResponses.low));
     vi.stubGlobal('fetch', fetchMock);
@@ -48,8 +31,9 @@ describe('API client contract foundation', () => {
   it('FE-T09: preserves a retryable timeout error for the UI layer', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(mockResponses.timeout, 504));
     vi.stubGlobal('fetch', fetchMock);
+    const file = new File(['fake qr image'], 'timeout.png', { type: 'image/png' });
 
-    await expect(apiClient.analyzeUrl('https://example.com')).rejects.toMatchObject({
+    await expect(apiClient.analyzeQr(file)).rejects.toMatchObject({
       detail: {
         code: 'AGENT_TIMEOUT',
         retryable: true,

@@ -12,11 +12,6 @@ export type ErrorCode =
   | 'AGENT_UNAVAILABLE'
   | 'INTERNAL_ERROR';
 
-export interface AnalyzeUrlRequest {
-  url: string;
-  source: 'manual_input';
-}
-
 export interface AnalysisResult {
   success: true;
   analysis_id: string;

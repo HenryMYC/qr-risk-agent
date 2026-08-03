@@ -1,10 +1,7 @@
 export const ACCEPTED_QR_MIME_TYPES = ['image/png', 'image/jpeg'] as const;
 export const DEFAULT_MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
-export type InputValidationCode =
-  | 'INVALID_URL'
-  | 'UNSUPPORTED_FILE_TYPE'
-  | 'FILE_TOO_LARGE';
+export type InputValidationCode = 'UNSUPPORTED_FILE_TYPE' | 'FILE_TOO_LARGE';
 
 export interface InputValidationResult {
   valid: boolean;
@@ -15,33 +12,6 @@ export interface InputValidationResult {
 export interface UploadCandidate {
   type: string;
   size: number;
-}
-
-export function validateUrlInput(value: string): InputValidationResult {
-  const trimmedValue = value.trim();
-
-  if (!trimmedValue) {
-    return {
-      valid: false,
-      code: 'INVALID_URL',
-      message: 'Enter a URL before starting the analysis.',
-    };
-  }
-
-  try {
-    const parsedUrl = new URL(trimmedValue);
-    if (!['http:', 'https:'].includes(parsedUrl.protocol) || !parsedUrl.hostname) {
-      throw new Error('Unsupported URL');
-    }
-  } catch {
-    return {
-      valid: false,
-      code: 'INVALID_URL',
-      message: 'Enter a valid http:// or https:// URL.',
-    };
-  }
-
-  return { valid: true };
 }
 
 export function validateQrFile(

@@ -22,41 +22,50 @@ API documentation is available at `http://localhost:8000/docs` while the service
 - OpenCV QRCodeDetector
 - pytest
 
-Create an isolated environment and install the locked dependencies:
+Create an isolated environment from the repository root and install both backend and Agent dependencies:
 
-```powershell
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-Copy-Item .env.example .env
+source .venv/bin/activate
+python -m pip install -r backend/requirements-dev.txt
+cp backend/.env.example backend/.env
 ```
 
-Start the API from this `backend` directory:
+On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1` and copy the example with `Copy-Item backend/.env.example backend/.env`.
 
-```powershell
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+Start the integrated API from the repository root so both `backend/app` and the root-level `agent` package are importable:
+
+```bash
+PYTHONPATH=.:backend python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
+
+For Windows PowerShell, set `$env:PYTHONPATH = ".;backend"` before running the same `python -m uvicorn` command.
 
 ## Configuration
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `USE_MOCK_AGENT` | `true` | Select Mock or Real Agent mode |
-| `AGENT_TIMEOUT_SECONDS` | `30` | Total budget for waiting for capacity and running the Agent |
+| `USE_MOCK_AGENT` | `false` in `.env.example` | Select Mock or Real Agent mode |
+| `AGENT_TIMEOUT_SECONDS` | `60` | Total budget for waiting for capacity and running the Agent |
 | `AGENT_MAX_CONCURRENCY` | `2` | Maximum simultaneous Agent calls per backend process |
 | `MAX_UPLOAD_BYTES` | `5242880` | Maximum QR image size |
 | `ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated allowed frontend origins |
-| `OPENAI_API_KEY` | placeholder | Real key belongs only in local `.env` or deployment secrets |
-| `REAL_AGENT_CALLABLE` | empty | Real Agent import path in `package.module:function` format |
+| `REAL_AGENT_CALLABLE` | `agent:analyze_url` | Root-level Agent callable in `package.module:function` format |
+| `DEEPSEEK_API_KEY` | empty | Enables DeepSeek orchestration when set through a local secret |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | empty | Enables Google Safe Browsing reputation lookup |
+| `VIRUSTOTAL_API_KEY` | empty | Enables existing VirusTotal URL-report lookup |
+| `SANDBOX_BASE_URL` | empty | Enables the separately deployed Playwright sandbox |
 
-When Member 3 provides the real Agent, set for example:
+The full integration uses:
 
 ```dotenv
 USE_MOCK_AGENT=false
-REAL_AGENT_CALLABLE=agent.main:analyze_url
+REAL_AGENT_CALLABLE=agent:analyze_url
 ```
 
-The real function must implement `analyze_url(url: str) -> dict` and return the frozen Agent fields. The actual module path must be confirmed with the Agent and integration owners; this does not change the external API.
+The callable is exported by the root-level `agent` package and implements `analyze_url(url: str) -> dict`. It returns the frozen eight-field Agent result. QR validation and decoding remain backend responsibilities; the Agent receives only the normalized HTTP(S) URL.
+
+Keep all provider keys in the ignored `backend/.env` file or deployment secrets. Do not copy real keys into `.env.example` or Git.
 
 OpenCV decoding runs in a worker thread so QR requests do not block the FastAPI event loop. Agent calls use a dedicated bounded thread pool. A timed-out synchronous Agent can continue running in its worker thread, so the slot remains occupied until that call finishes.
 

@@ -31,7 +31,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
-        timeout = float(os.getenv("AGENT_TIMEOUT_SECONDS", "30"))
+        timeout = float(os.getenv("AGENT_TIMEOUT_SECONDS", "60"))
         max_concurrency = int(os.getenv("AGENT_MAX_CONCURRENCY", "2"))
         max_upload = int(os.getenv("MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
         if timeout <= 0:
@@ -49,5 +49,7 @@ class Settings:
             cors_origins=_cors_origins(
                 os.getenv("ALLOWED_ORIGINS", "http://localhost:5173")
             ),
-            real_agent_callable=os.getenv("REAL_AGENT_CALLABLE", "").strip(),
+            real_agent_callable=os.getenv(
+                "REAL_AGENT_CALLABLE", "agent:analyze_url"
+            ).strip(),
         )
