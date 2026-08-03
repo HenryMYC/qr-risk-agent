@@ -19,9 +19,13 @@ The repository currently contains development data under `data/qr_images/develop
 | No-QR failure | QR_DEV_016 | `data/qr_images/development/QR_DEV_016.png` | `QR_NOT_FOUND` or decode failure |
 | Blurred QR failure | QR_DEV_011 | `data/qr_images/development/QR_DEV_011.png` | `QR_NOT_FOUND` or decode failure |
 
-## Known Data Issue
+## Resolved Data Issue
 
-`data/dataset.csv` currently stores image paths like `.\dataset\qr_images\development\QR_DEV_001.png`, but the repository files are stored under `data/qr_images/development/`.
+`DATA-001` was retested against `origin/main` commit `6048a16` after the dataset update. `data/dataset.csv` and both validation CSV files now use paths like `.\data\qr_images\development\QR_DEV_001.png`, and all 20 image paths resolve from the repository root.
 
-This is tracked in the bug log as `DATA-001`.
+## Remaining Data Gaps
 
+- Evaluation data is still missing.
+- Demo data is still missing.
+- `data/validation_results/qr_decode_results.csv` has no `actual` values filled yet.
+- `data/validation_results/agent_classification_results.csv` has no `actual` values filled yet.

@@ -15,11 +15,12 @@ Current decision: `Not Ready`
 - [ ] Frontend, backend, and Agent response schemas match.
 - [ ] Demo data is fixed and verified.
 - [ ] README clean clone verification passed.
-- [ ] Evidence is archived under `tests/05_Evidence/`.
+- [ ] Evidence is archived under `testing/05_Evidence/`.
 
 ## Open Blockers
 
-- `DATA-001`: Dataset image paths do not match repository directory structure.
+- `DATA-002`: Evaluation and demo datasets are not available yet.
+- `DATA-003`: Validation result `actual` columns are not filled yet.
 - `BLOCK-REAL-AGENT`: Agent branch tests pass, but full backend integration and E2E Real Agent flow are not verified yet.
 - `BLOCK-DEPLOYMENT`: Deployment smoke test cannot run yet.
 - `BLOCK-README`: README recovery test cannot run yet.
