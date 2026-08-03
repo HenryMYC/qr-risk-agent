@@ -23,10 +23,14 @@ Frontend -> FastAPI Backend -> Python Agent
 ```text
 qr-risk-agent/
 |-- frontend/     # Frontend application
-|-- backend/      # FastAPI backend and Python agent
+|-- backend/      # FastAPI backend and QR decoding
+|-- agent/        # URL risk analysis Agent
+|-- sandbox_worker/ # Isolated Playwright inspection service
+|-- docker/       # Container definitions
 |-- data/         # Dataset documentation and approved data assets
 |-- tests/        # Shared and integration tests
 |-- docs/         # Architecture and project documentation
+|-- docker-compose.yml
 |-- CONTRIBUTING.md
 |-- README.md
 `-- .gitignore
@@ -41,6 +45,8 @@ git clone <GitLab clone URL>
 cd qr-risk-agent
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
+cp agent/.env.example agent/.env
+cp sandbox_worker/.env.example sandbox_worker/.env
 ```
 
 On Windows PowerShell, use:
@@ -48,6 +54,8 @@ On Windows PowerShell, use:
 ```powershell
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
+Copy-Item agent/.env.example agent/.env
+Copy-Item sandbox_worker/.env.example sandbox_worker/.env
 ```
 
 The copied `.env` files are local only. Never commit real credentials.
