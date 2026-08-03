@@ -51,9 +51,7 @@ def create_app(
     application.state.settings = resolved_settings
     application.state.agent_service = resolved_service
     application.state.agent_executor = agent_executor
-    application.state.agent_limiter = asyncio.BoundedSemaphore(
-        resolved_settings.agent_max_concurrency
-    )
+    application.state.agent_limiter = None
 
     application.add_middleware(
         CORSMiddleware,
@@ -62,6 +60,12 @@ def create_app(
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type"],
     )
+
+    @application.on_event("startup")
+    async def initialise_agent_limiter() -> None:
+        application.state.agent_limiter = asyncio.BoundedSemaphore(
+            resolved_settings.agent_max_concurrency
+        )
 
     @application.on_event("shutdown")
     def shutdown_agent_executor() -> None:

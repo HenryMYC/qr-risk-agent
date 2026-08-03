@@ -61,14 +61,14 @@ If no credentials or live providers are configured, the deterministic URL-struct
 
 ## Configuration
 
-Install only the Agent dependencies in the backend environment:
+For the integrated backend, install the combined development dependencies and copy the backend environment template:
 
 ```bash
-python3 -m pip install -r agent/requirements.txt
-cp agent/.env.example agent/.env
+python3.11 -m pip install -r backend/requirements-dev.txt
+cp backend/.env.example backend/.env
 ```
 
-Load the local variables through the backend's configuration mechanism. Do not commit `agent/.env`.
+The backend loads `backend/.env` for both API and Agent settings. Keep provider keys in that ignored file or deployment secrets. The separate `agent/.env.example` remains a reference for standalone Agent development; standalone callers must explicitly export or load those variables.
 
 The full live path uses:
 
@@ -133,7 +133,7 @@ docker compose build sandbox-worker
 docker compose up sandbox-worker
 ```
 
-Use the same random `SANDBOX_SHARED_SECRET` in `agent/.env` and `sandbox_worker/.env`. The Compose service receives only worker settings; DeepSeek and Safe Browsing keys are not passed into the browser container.
+Use the same random `SANDBOX_SHARED_SECRET` in `backend/.env` and `sandbox_worker/.env`. The Compose service receives only worker settings; DeepSeek and reputation-provider keys are not passed into the browser container.
 
 The worker runs as a non-root user, has a read-only filesystem, drops Linux capabilities, uses resource limits, and has no host mounts or Docker socket. These controls are necessary but not sufficient. Public deployment also requires an infrastructure egress firewall or proxy that blocks loopback, private, link-local, reserved, and cloud metadata networks. Application DNS/IP checks cannot fully eliminate DNS rebinding.
 
@@ -146,7 +146,8 @@ From the repository root:
 ```bash
 python3 -m unittest discover -s agent/test -p "test_*.py" -v
 python3 -m unittest discover -s sandbox_worker/test -p "test_*.py" -v
-python3 -m compileall -q agent sandbox_worker
+PYTHONPATH=.:backend python3 -m pytest backend -q
+python3 -m compileall -q agent backend/app backend/tests sandbox_worker
 ```
 
 The unit tests use fake model responses and fake HTTP clients; they do not require API keys, public network access, or a browser. A controlled Playwright fixture smoke test should be run inside the pinned container before enabling live browsing.

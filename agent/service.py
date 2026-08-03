@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from threading import Lock
 from typing import Mapping, Optional, Protocol, Sequence, Tuple
 
 from .deepseek import DeepSeekDecision, InspectableTool
@@ -471,6 +472,7 @@ def _recommendation_for(level: RiskLevel) -> str:
 
 _DEFAULT_AGENT: Optional[URLRiskAgent] = None
 _DEFAULT_AGENT_BUILD_FAILED = False
+_DEFAULT_AGENT_LOCK = Lock()
 
 
 def analyze_url(url: str) -> dict:
@@ -478,12 +480,14 @@ def analyze_url(url: str) -> dict:
 
     global _DEFAULT_AGENT, _DEFAULT_AGENT_BUILD_FAILED
     if _DEFAULT_AGENT is None and not _DEFAULT_AGENT_BUILD_FAILED:
-        try:
-            from .factory import build_agent_from_env
+        with _DEFAULT_AGENT_LOCK:
+            if _DEFAULT_AGENT is None and not _DEFAULT_AGENT_BUILD_FAILED:
+                try:
+                    from .factory import build_agent_from_env
 
-            _DEFAULT_AGENT = build_agent_from_env()
-        except Exception:
-            _DEFAULT_AGENT_BUILD_FAILED = True
+                    _DEFAULT_AGENT = build_agent_from_env()
+                except Exception:
+                    _DEFAULT_AGENT_BUILD_FAILED = True
     if _DEFAULT_AGENT is not None:
         return _DEFAULT_AGENT.analyze_url(url)
 

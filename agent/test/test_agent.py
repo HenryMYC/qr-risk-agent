@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Lock
+import time
 import unittest
+from unittest.mock import patch
 from typing import Optional
 
+import agent.service as service_module
 from agent import (
     ReputationRecord,
     ReputationVerdict,
@@ -136,6 +141,41 @@ class AgentRequirementsTests(unittest.TestCase):
 
 
 class AgentSafetyAndMappingTests(unittest.TestCase):
+    def test_public_callable_builds_one_shared_agent_under_concurrency(self) -> None:
+        original_agent = service_module._DEFAULT_AGENT
+        original_failed = service_module._DEFAULT_AGENT_BUILD_FAILED
+        build_count = 0
+        count_lock = Lock()
+        start_barrier = Barrier(3)
+        outputs = []
+
+        def build_agent() -> URLRiskAgent:
+            nonlocal build_count
+            with count_lock:
+                build_count += 1
+            time.sleep(0.05)
+            return URLRiskAgent()
+
+        def call_agent() -> dict:
+            start_barrier.wait(timeout=1)
+            return service_module.analyze_url("https://www.monash.edu")
+
+        service_module._DEFAULT_AGENT = None
+        service_module._DEFAULT_AGENT_BUILD_FAILED = False
+        try:
+            with patch("agent.factory.build_agent_from_env", side_effect=build_agent):
+                with ThreadPoolExecutor(max_workers=2) as executor:
+                    futures = [executor.submit(call_agent) for _ in range(2)]
+                    start_barrier.wait(timeout=1)
+                    outputs = [future.result(timeout=2) for future in futures]
+        finally:
+            service_module._DEFAULT_AGENT = original_agent
+            service_module._DEFAULT_AGENT_BUILD_FAILED = original_failed
+
+        self.assertEqual(build_count, 1)
+        for output in outputs:
+            validate_agent_output(output)
+
     def test_development_evaluation_and_demo_smoke_samples(self) -> None:
         samples = {
             "development": ("https://www.monash.edu/", "low"),

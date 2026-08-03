@@ -45,7 +45,6 @@ git clone <GitLab clone URL>
 cd qr-risk-agent
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
-cp agent/.env.example agent/.env
 cp sandbox_worker/.env.example sandbox_worker/.env
 ```
 
@@ -54,11 +53,38 @@ On Windows PowerShell, use:
 ```powershell
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
-Copy-Item agent/.env.example agent/.env
 Copy-Item sandbox_worker/.env.example sandbox_worker/.env
 ```
 
-The copied `.env` files are local only. Never commit real credentials.
+The copied `.env` files are local only. Never commit real credentials. `agent/.env.example` is available only for standalone Agent development; the integrated backend uses `backend/.env` for Agent provider settings.
+
+## Full-stack development
+
+The backend development requirements include the root-level Agent requirements. From the repository root:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements-dev.txt
+```
+
+Put `USE_MOCK_AGENT=false`, `REAL_AGENT_CALLABLE=agent:analyze_url`, and any optional DeepSeek or reputation-provider keys in the ignored `backend/.env` file. The backend loads that environment for both the API and Agent; real keys must never be copied into tracked example files.
+
+Start the integrated API from the repository root so Python can import both `app` and `agent`:
+
+```bash
+PYTHONPATH=.:backend python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+In a second terminal, start the frontend:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The backend limits concurrent Agent work with `AGENT_MAX_CONCURRENCY`. The module-level `agent:analyze_url` callable lazily builds one shared Agent instance per backend process and reuses its provider clients across requests.
 
 ## Development rules
 

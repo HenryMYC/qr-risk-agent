@@ -16,9 +16,11 @@
 
 # Executive Summary
 
-- Agent unit and contract tests: 44 of 44 passed.
+- Agent unit and contract tests: 45 of 45 passed, including concurrent singleton initialization of the public callable.
 
 - Sandbox network-policy tests: 7 of 7 passed; Python compilation and git diff validation also passed.
+
+- Full-stack backend integration tests: 34 of 34 passed, including the real `agent:analyze_url` import, API response mapping, concurrency limits, and timeouts.
 
 - Development URL classification improved from 1 of 10 without VirusTotal to 10 of 10 with VirusTotal in the deterministic fallback path.
 
@@ -32,8 +34,9 @@
 
 | **Validation area** | **Result** | **Interpretation** |
 |:---|:--:|:---|
-| Agent tests | 44/44 passed | Contract, orchestration, provider, guardrail, and mapping tests passed. |
+| Agent tests | 45/45 passed | Contract, orchestration, provider, guardrail, mapping, and concurrent singleton initialization tests passed. |
 | Sandbox tests | 7/7 passed | Network policy behaved as expected; no live browser container was running. |
+| Backend integration | 34/34 passed | The real root-level Agent callable, API contract, concurrency limit, and timeout behavior passed. |
 | Development | 10/10 with VT | VirusTotal resolved all previous unknown results in this small known-URL set. |
 | Evaluation | 9/10 first pass | One benign URL remained unknown because its VirusTotal report was stale. |
 | Demo | 3/4; 4/4 on retry | One transient VirusTotal failure produced a safe unknown result, then resolved. |
@@ -232,7 +235,7 @@ git diff --check
 
 | **Check** | **Result** | **Notes** |
 |:---|:---|:---|
-| Agent test suite | 44/44 passed | Includes core requirements, provider parsing, VirusTotal policy, DeepSeek grounding, and guardrails. |
+| Agent test suite | 45/45 passed | Includes core requirements, provider parsing, VirusTotal policy, DeepSeek grounding, guardrails, and shared-Agent initialization. |
 | Sandbox test suite | 7/7 passed | Covers private, metadata, multicast, scheme, port, and fixture-host network policy. |
 | Python compilation | Passed | agent and sandbox_worker compiled without syntax errors. |
 | git diff validation | Passed | No whitespace errors were detected. |
@@ -384,7 +387,9 @@ Backend normalized URL
 
 - Live provider behavior and external reports can change over time; results are a snapshot from 3 August 2026.
 
-- The Agent API calls are synchronous. This report validates correctness and single-request latency, not concurrent throughput or load behavior.
+- Agent API calls are synchronous. The full-stack integration validates a two-call backend concurrency limit and three concurrent test requests, but it is not a production load or capacity test.
+
+- The integration host did not have Node.js 20, so the already-integrated frontend contract was checked statically but Vitest and the Vite production build were not rerun during the Agent merge.
 
 - Google Safe Browsing no-match is intentionally unknown. It is not evidence that a URL is safe.
 
@@ -406,7 +411,7 @@ Backend normalized URL
 
 8.  Record per-tool latency, tool selection, provider status, and fallback activation in structured logs without storing secrets or sensitive query values.
 
-9.  Run concurrency and timeout testing at the backend deployment level before expanding beyond the Iteration 1 MVP.
+9.  Extend concurrency and timeout testing beyond the validated three-request case before expanding beyond the Iteration 1 MVP.
 
 # Appendix A. Evidence and Scoring Semantics
 
@@ -436,8 +441,32 @@ Backend normalized URL
 
 - `sandbox_worker/` - isolated Playwright worker and network-policy tests
 
+- `backend/app/agent/service.py` - bounded synchronous Agent adapter and backend concurrency handoff
+
+- `backend/tests/test_agent_adapter.py` and `backend/tests/test_concurrency.py` - real callable, API, timeout, and concurrency integration coverage
+
 - `/Users/myc/Downloads/dataset.csv` - local validation dataset supplied for evaluation
 
 # Appendix C. Conclusion
 
 The current Agent is a credible Iteration 1 MVP: its public contract is stable, model behavior is bounded by deterministic evidence controls, external-provider failures are safe, and live evaluation shows excellent malicious detection on the supplied known-URL samples. VirusTotal solves the prior benign-unknown problem for most URLs with current reports. The most important remaining engineering task is to deploy and validate the isolated Playwright sandbox so the system can analyze previously unseen pages rather than depending primarily on reputation coverage.
+
+# Appendix D. Full-Stack Integration Addendum
+
+The Agent was merged with the completed frontend-backend integration on `feat/full-stack-integration`, using the latest `origin/main` as the base. The backend imports the stable public callable through `REAL_AGENT_CALLABLE=agent:analyze_url`. The backend environment file now owns the Agent provider configuration, so production keys remain in one ignored file or deployment secret store.
+
+The combined dependency chain installs the Agent requirements through `backend/requirements.txt`. `httpx==0.24.1` is shared because it is compatible with the Agent's HTTP usage and with the pinned FastAPI 0.103.2 / Starlette test client. A clean temporary environment installed the complete dependency chain successfully.
+
+The public callable lazily constructs one shared `URLRiskAgent` per backend process. A lock prevents simultaneous first requests from constructing duplicate provider clients. The backend continues to execute synchronous Agent calls in its bounded thread pool. Its `asyncio.BoundedSemaphore` is initialized during FastAPI startup so it belongs to the serving event loop rather than the application-construction thread.
+
+| **Integration check** | **Result** | **Notes** |
+|:---|:---:|:---|
+| Agent suite | 45/45 passed | Includes concurrent shared-Agent initialization. |
+| Sandbox policy suite | 7/7 passed | Network-policy unit coverage; no live Playwright container. |
+| Backend suite | 34/34 passed | Includes real import, endpoint mapping, concurrency, timeout, QR, and schema tests. |
+| Local HTTP smoke | Passed | Health reported real mode and `/api/analyze-url` returned the complete integrated response. |
+| Python compilation | Passed | Agent, backend application/tests, and sandbox worker compiled successfully. |
+| Frontend contract | Matched | TypeScript fields exactly match the backend success response. |
+| Frontend Vitest/build | Not rerun | Node.js 20 was unavailable on the integration host. |
+
+The backend suite was executed locally with Python 3.9 because the host did not provide the project's target Python 3.11. A separate Python 3.13 environment installed the dependencies but could not import pinned Pydantic 1.10 because Python 3.13 changed the `ForwardRef` API. Deployment and team verification should use the documented Python 3.11 baseline.
