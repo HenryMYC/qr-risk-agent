@@ -19,7 +19,7 @@ Current decision: `Not Ready`
 
 ## Open Blockers
 
-- `DATA-002`: Evaluation and demo datasets are not available yet.
+- `DATA-004`: Demo CSV image paths point to the evaluation folder instead of the demo folder.
 - `DATA-003`: Validation result `actual` columns are not filled yet.
 - `BLOCK-REAL-AGENT`: Agent branch tests pass, but full backend integration and E2E Real Agent flow are not verified yet.
 - `BLOCK-DEPLOYMENT`: Deployment smoke test cannot run yet.

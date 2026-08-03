@@ -7,8 +7,8 @@ The repository currently contains development data under `data/qr_images/develop
 | Group | Current Status | Notes |
 | --- | --- | --- |
 | Development | Available | 20 cases: 5 benign, 5 malicious, 5 blurred QR, 5 no-QR. |
-| Evaluation | Missing | Required for frozen evaluation before release. |
-| Demo | Missing | Required for classroom demo and final run sheet. |
+| Evaluation | Available | 20 cases are present in `data/dataset.csv` and `data/qr_images/evaluation/`. |
+| Demo | Available with path defect | 6 cases are present in `data/qr_images/demo/`, but CSV paths currently point to the evaluation folder. |
 
 ## Recommended Smoke Samples
 
@@ -25,7 +25,6 @@ The repository currently contains development data under `data/qr_images/develop
 
 ## Remaining Data Gaps
 
-- Evaluation data is still missing.
-- Demo data is still missing.
+- `DATA-004`: Demo rows use `.\data\qr_images\evaluation\QR_DEMO_*.png`, but actual demo files are under `data/qr_images/demo/`.
 - `data/validation_results/qr_decode_results.csv` has no `actual` values filled yet.
 - `data/validation_results/agent_classification_results.csv` has no `actual` values filled yet.
