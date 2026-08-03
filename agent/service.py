@@ -16,6 +16,8 @@ from .tools import (
     ToolObservation,
     URLContext,
     URLFeatureTool,
+    VirusTotalURLProvider,
+    VirusTotalURLTool,
 )
 
 _BASE_RISK_SCORE = 8
@@ -40,11 +42,15 @@ class URLRiskAgent:
     def __init__(
         self,
         reputation_provider: Optional[ReputationProvider] = None,
+        virustotal_provider: Optional[VirusTotalURLProvider] = None,
         sandbox_provider: Optional[SandboxProvider] = None,
         orchestrator: Optional[Orchestrator] = None,
         *,
-        max_tool_calls: int = 3,
+        max_tool_calls: int = 4,
         require_sandbox: bool = True,
+        virustotal_min_harmless: int = 10,
+        virustotal_malicious_threshold: int = 2,
+        virustotal_max_age_days: int = 90,
     ) -> None:
         if max_tool_calls < 1:
             raise ValueError("max_tool_calls must be at least 1")
@@ -58,6 +64,14 @@ class URLRiskAgent:
         if reputation_provider is not None:
             reputation_tool = ReputationTool(reputation_provider)
             tools[reputation_tool.name] = reputation_tool
+        if virustotal_provider is not None:
+            virustotal_tool = VirusTotalURLTool(
+                virustotal_provider,
+                min_harmless=virustotal_min_harmless,
+                malicious_threshold=virustotal_malicious_threshold,
+                max_age_days=virustotal_max_age_days,
+            )
+            tools[virustotal_tool.name] = virustotal_tool
         if sandbox_provider is not None:
             sandbox_tool = SandboxPageTool(sandbox_provider)
             tools[sandbox_tool.name] = sandbox_tool
@@ -124,6 +138,7 @@ class URLRiskAgent:
         for name in (
             "inspect_url_structure",
             "lookup_url_reputation",
+            "lookup_virustotal_url",
             "inspect_page_in_sandbox",
         ):
             tool = self._tools.get(name)
@@ -173,6 +188,7 @@ class URLRiskAgent:
         observations: Sequence[ToolObservation],
     ) -> AgentResult:
         evidence = tuple(item for obs in observations for item in obs.evidence)
+        evidence += decision.semantic_evidence
         level = decision.risk_level
         score = _clamp_score(decision.risk_score)
         confirmed_malicious = _confirmed_malicious(observations)
@@ -201,16 +217,23 @@ class URLRiskAgent:
         prediction = (
             1 if level is RiskLevel.HIGH else 0 if level is RiskLevel.LOW else None
         )
-        # Public prose is deterministic and evidence-linked. The model controls
-        # bounded tool selection and proposes a score/level, but page text cannot
-        # make arbitrary claims appear in the backend response.
+        # Return DeepSeek's human-readable rationale only when its proposed decision
+        # survived every deterministic guardrail and it cited real tool evidence.
+        # Otherwise use the trusted deterministic explanation so the public summary
+        # can never contradict the final score or rating.
+        summary = _validated_llm_summary(
+            decision=decision,
+            final_level=level,
+            final_score=score,
+            evidence=evidence,
+        )
         return AgentResult(
             input_url=context.original_url,
             final_url=_final_url_from_observations(context.original_url, observations),
             binary_prediction=prediction,
             risk_level=level,
             risk_score=score,
-            summary=_summary_for(level, evidence),
+            summary=summary,
             evidence=evidence,
             recommendation=_recommendation_for(level),
         )
@@ -300,6 +323,24 @@ def _sandbox_succeeded(observations: Sequence[ToolObservation]) -> bool:
 def _critical_evidence_degraded(
     observations: Sequence[ToolObservation], sandbox_ok: bool
 ) -> bool:
+    reputation_sources = {"lookup_url_reputation", "lookup_virustotal_url"}
+    reputation_resolved = any(
+        observation.source in reputation_sources
+        and (
+            observation.verdict in {
+                ReputationVerdict.BENIGN,
+                ReputationVerdict.MALICIOUS,
+            }
+            or (
+                observation.status == "ok"
+                and any(
+                    item.severity in {"medium", "high"}
+                    for item in observation.evidence
+                )
+            )
+        )
+        for observation in observations
+    )
     for observation in observations:
         if observation.status in {"timeout", "error"}:
             return True
@@ -309,9 +350,10 @@ def _critical_evidence_degraded(
         ):
             return True
         if (
-            observation.source == "lookup_url_reputation"
+            observation.source in reputation_sources
             and observation.status == "unknown"
             and not sandbox_ok
+            and not reputation_resolved
         ):
             return True
     return False
@@ -374,6 +416,34 @@ def _summary_for(level: RiskLevel, evidence: Sequence[EvidenceItem]) -> str:
     return (
         "No strong suspicious indicators were observed in the completed checks; "
         "this does not guarantee the destination is safe."
+    )
+
+
+def _validated_llm_summary(
+    *,
+    decision: DeepSeekDecision,
+    final_level: RiskLevel,
+    final_score: int,
+    evidence: Sequence[EvidenceItem],
+) -> str:
+    """Expose a grounded DeepSeek explanation without weakening final guardrails."""
+
+    if decision.risk_level is not final_level or decision.risk_score != final_score:
+        return _summary_for(final_level, evidence)
+
+    available_codes = {item.code for item in evidence}
+    cited_codes = set(decision.supporting_evidence_codes)
+    if available_codes and not cited_codes:
+        return _summary_for(final_level, evidence)
+    if not cited_codes.issubset(available_codes):
+        return _summary_for(final_level, evidence)
+
+    explanation = " ".join(decision.summary.split()).strip()[:600]
+    if not explanation:
+        return _summary_for(final_level, evidence)
+    return (
+        f"DeepSeek assessed this URL as {final_level.value} risk with a score of "
+        f"{final_score}/100. {explanation}"
     )
 
 

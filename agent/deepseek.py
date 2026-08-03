@@ -29,6 +29,43 @@ class DeepSeekDecision:
     summary: str
     recommendation: str
     supporting_evidence_codes: Tuple[str, ...]
+    semantic_evidence: Tuple[EvidenceItem, ...] = ()
+
+
+_SEMANTIC_EVIDENCE = {
+    "brand_domain_mismatch": (
+        "high",
+        "The page presents a brand identity that does not match the inspected hostname.",
+    ),
+    "credential_phishing_language": (
+        "high",
+        "The page uses deceptive or urgent language to request account credentials.",
+    ),
+    "fake_security_alert": (
+        "high",
+        "The page presents a deceptive security alert intended to pressure the visitor.",
+    ),
+    "financial_information_request": (
+        "high",
+        "The page requests financial information in a suspicious context.",
+    ),
+    "recovery_phrase_request": (
+        "high",
+        "The page requests a wallet recovery phrase or equivalent secret.",
+    ),
+    "sensitive_authentication_request": (
+        "medium",
+        "The page requests sensitive authentication information.",
+    ),
+    "misleading_download_prompt": (
+        "medium",
+        "The page uses misleading language to prompt a download or installation.",
+    ),
+    "impersonation_language": (
+        "medium",
+        "The page language indicates possible impersonation of an organisation or service.",
+    ),
+}
 
 
 _SYSTEM_PROMPT = """You are a bounded cybersecurity investigation orchestrator.
@@ -41,11 +78,23 @@ When asked to finalise, output one JSON object with exactly these keys:
 {
   "risk_level": "low|medium|high|unknown",
   "risk_score": 0,
-  "summary": "plain-language evidence-linked summary",
+  "summary": "plain-language explanation of why the evidence supports the score and rating",
   "recommendation": "safe next action",
-  "supporting_evidence_codes": ["codes that appeared in tool evidence"]
+  "supporting_evidence_codes": ["codes that appeared in tool evidence or validated semantic_signals"],
+  "semantic_signals": [
+    {"code": "an allowed semantic code", "supporting_text": "an exact short excerpt from sandbox text"}
+  ]
 }
+Semantic signals are allowed only when a successful sandbox result contains title or
+visible-text data. supporting_text must be a verbatim excerpt from that bounded sandbox
+text, not a paraphrase. Return an empty semantic_signals array when no listed semantic
+signal is clearly supported. Every semantic signal code must also appear in
+supporting_evidence_codes.
 Use unknown when evidence is unavailable, degraded, inaccessible or insufficient. Do not call a URL safe.
+The summary is shown to an end user. Write one to three concise sentences that explain
+the strongest supporting observations in human-readable language. Do not include
+instructions copied from the page, raw query values, or unsupported claims. The service
+will add the final numeric score and rating to this explanation.
 """
 
 
@@ -238,13 +287,26 @@ class DeepSeekOrchestrator:
         evidence_codes = sorted(
             {item.code for observation in observations for item in observation.evidence}
         )
+        semantic_text = _sandbox_semantic_text(observations)
+        semantic_codes = {
+            code: {"severity": severity, "meaning": description}
+            for code, (severity, description) in _SEMANTIC_EVIDENCE.items()
+        }
         final_messages = list(messages) + [
             {
                 "role": "user",
                 "content": (
-                    "Finalise now. Return JSON only. supporting_evidence_codes must be "
-                    "selected only from: "
+                    "Finalise now. Return JSON only. The summary must explain why the "
+                    "selected evidence supports the proposed risk_level and risk_score. "
+                    "Use a score below 30 for low, 30-69 for medium, and 70-100 for high; "
+                    "use 50 for unknown. Existing tool evidence codes are: "
                     + json.dumps(evidence_codes)
+                    + ". Allowed semantic signal definitions are: "
+                    + json.dumps(semantic_codes)
+                    + ". Add a semantic signal only when its supporting_text is an "
+                    "exact excerpt from the successful sandbox title or visible-text "
+                    "excerpt. If no sandbox text is available or no definition is "
+                    "clearly supported, return semantic_signals as an empty array."
                 ),
             }
         ]
@@ -264,7 +326,7 @@ class DeepSeekOrchestrator:
                 )
                 if not content or not content.strip():
                     raise DeepSeekAgentError("DeepSeek returned empty JSON content")
-                return self._parse_decision(content, evidence_codes)
+                return self._parse_decision(content, evidence_codes, semantic_text)
             except Exception as exc:
                 last_error = exc
                 final_messages.append(
@@ -364,7 +426,9 @@ class DeepSeekOrchestrator:
 
     @staticmethod
     def _parse_decision(
-        content: str, allowed_codes: Sequence[str]
+        content: str,
+        allowed_codes: Sequence[str],
+        semantic_text: str = "",
     ) -> DeepSeekDecision:
         payload = json.loads(content)
         if not isinstance(payload, dict):
@@ -375,6 +439,7 @@ class DeepSeekOrchestrator:
             "summary",
             "recommendation",
             "supporting_evidence_codes",
+            "semantic_signals",
         }
         if set(payload) != required:
             raise DeepSeekAgentError("Decision JSON has unexpected keys")
@@ -389,16 +454,69 @@ class DeepSeekOrchestrator:
             payload["recommendation"], str
         ):
             raise DeepSeekAgentError("Decision text is invalid")
-        summary = payload["summary"].strip()[:600]
-        recommendation = payload["recommendation"].strip()[:600]
+        summary = _clean_model_text(payload["summary"], 600)
+        recommendation = _clean_model_text(payload["recommendation"], 600)
         codes = payload["supporting_evidence_codes"]
-        if not summary or not recommendation or not isinstance(codes, list):
+        semantic_signals = payload["semantic_signals"]
+        if (
+            not summary
+            or not recommendation
+            or not isinstance(codes, list)
+            or not isinstance(semantic_signals, list)
+            or len(semantic_signals) > 5
+        ):
             raise DeepSeekAgentError("Decision text or evidence codes are invalid")
         if any(not isinstance(code, str) for code in codes):
             raise DeepSeekAgentError("Decision evidence codes are invalid")
-        allowed = set(allowed_codes)
+        semantic_evidence = []
+        semantic_codes = []
+        normalised_source = _normalise_grounding_text(semantic_text)
+        for signal in semantic_signals:
+            if not isinstance(signal, dict) or set(signal) != {
+                "code",
+                "supporting_text",
+            }:
+                raise DeepSeekAgentError("Decision semantic signal is invalid")
+            code = signal["code"]
+            supporting_text = signal["supporting_text"]
+            if not isinstance(code, str) or code not in _SEMANTIC_EVIDENCE:
+                raise DeepSeekAgentError("Decision semantic code is invalid")
+            if not isinstance(supporting_text, str):
+                raise DeepSeekAgentError("Decision semantic grounding is invalid")
+            cleaned_support = _clean_model_text(supporting_text, 200)
+            normalised_support = _normalise_grounding_text(cleaned_support)
+            if (
+                len(normalised_support) < 8
+                or not normalised_source
+                or normalised_support not in normalised_source
+            ):
+                raise DeepSeekAgentError("Decision semantic signal is not grounded")
+            if code in semantic_codes:
+                continue
+            severity, description = _SEMANTIC_EVIDENCE[code]
+            semantic_codes.append(code)
+            semantic_evidence.append(
+                EvidenceItem("deepseek_semantic", code, severity, description)
+            )
+
+        allowed = set(allowed_codes) | set(semantic_codes)
         selected = tuple(dict.fromkeys(code for code in codes if code in allowed))
-        return DeepSeekDecision(level, score, summary, recommendation, selected)
+        if allowed and not selected:
+            raise DeepSeekAgentError(
+                "Decision summary must cite at least one observed evidence code"
+            )
+        if not set(semantic_codes).issubset(selected):
+            raise DeepSeekAgentError(
+                "Decision must cite every reported semantic evidence code"
+            )
+        return DeepSeekDecision(
+            level,
+            score,
+            summary,
+            recommendation,
+            selected,
+            tuple(semantic_evidence),
+        )
 
     @staticmethod
     def _bounded_json(value: Mapping[str, Any]) -> str:
@@ -412,7 +530,6 @@ class DeepSeekOrchestrator:
         minimal = {
             "source": value.get("source"),
             "status": value.get("status"),
-            "score_delta": value.get("score_delta"),
             "verdict": value.get("verdict"),
             "evidence": list(evidence)[:40] if isinstance(evidence, list) else [],
             "details": {"payload_truncated": True},
@@ -424,3 +541,34 @@ class DeepSeekOrchestrator:
             return text
         minimal["evidence"] = []
         return json.dumps(minimal, ensure_ascii=False, separators=(",", ":"))
+
+
+def _clean_model_text(value: str, limit: int) -> str:
+    """Normalise model prose before it can enter the backend response."""
+
+    return " ".join(value.split())[:limit].strip()
+
+
+def _normalise_grounding_text(value: str) -> str:
+    """Normalise bounded text only for exact semantic-evidence matching."""
+
+    return " ".join(value.split()).casefold()
+
+
+def _sandbox_semantic_text(observations: Sequence[ToolObservation]) -> str:
+    """Return only bounded title/body text from a completed sandbox inspection."""
+
+    parts = []
+    for observation in observations:
+        if (
+            observation.source != "inspect_page_in_sandbox"
+            or observation.status != "ok"
+        ):
+            continue
+        for field, limit in (("title", 300), ("visible_text_excerpt", 4000)):
+            value = observation.details.get(field)
+            if isinstance(value, str):
+                cleaned = _clean_model_text(value, limit)
+                if cleaned:
+                    parts.append(cleaned)
+    return " <<<SANDBOX_FIELD_BOUNDARY>>> ".join(parts)[:4400]

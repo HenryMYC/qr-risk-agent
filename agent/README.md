@@ -41,14 +41,19 @@ FastAPI backend
      -> DeepSeek function-calling orchestrator
         -> inspect_url_structure
         -> lookup_url_reputation (optional Google Safe Browsing v5)
+        -> lookup_virustotal_url (optional existing VirusTotal report)
         -> inspect_page_in_sandbox (optional isolated Playwright worker)
-     -> deterministic evidence and safety validation
+     -> grounded semantic evidence and deterministic safety validation
      -> fixed eight-field result
 ```
 
 Tool arguments are intentionally empty. Every tool is bound to the one validated URL, so the model cannot substitute another target. Structural inspection is forced first. When a sandbox provider is configured and required, incomplete sandbox evidence becomes `unknown` unless malicious reputation evidence already proves high risk.
 
-DeepSeek receives bounded JSON, never raw HTML. Page content and tool output are always treated as untrusted data. Public summaries and recommendations are generated deterministically from real evidence, so webpage prompt injection cannot directly control the backend response.
+DeepSeek receives bounded facts, never raw HTML or deterministic fallback scoring weights. Page content and tool output are always treated as untrusted data. DeepSeek may classify a small allow-list of semantic page signals, such as a brand/domain mismatch or a recovery-phrase request, only when it supplies an exact excerpt found in the completed sandbox title or visible-text snapshot. The Agent validates that excerpt and creates the public evidence from static descriptions and severities; arbitrary model evidence is rejected.
+
+When the proposed decision survives the deterministic safety guardrails and cites real tool or validated semantic evidence, the public `summary` contains DeepSeek's human-readable explanation of the rating and score. If the explanation is ungrounded, the decision is corrected by a guardrail, or DeepSeek is unavailable, the Agent returns a deterministic evidence-based summary instead. Recommendations always use deterministic safety templates, so webpage prompt injection cannot turn the backend response into an unsafe instruction.
+
+A completed sandbox inspection adds an informational `sandbox_inspection_completed` evidence item. This records that the live check actually ran; it does not claim that a page is safe. In the deterministic fallback path, a clean completed inspection can resolve a Safe Browsing no-match to low risk when no suspicious evidence is present.
 
 The sandbox must receive the exact navigable URL, including its query, when a page actually depends on query parameters. Embedded credentials are removed before that internal call, and redirect/final URLs are stripped of credentials, queries, and fragments before model or backend exposure.
 
@@ -81,7 +86,18 @@ Google Safe Browsing is optional:
 GOOGLE_SAFE_BROWSING_API_KEY=...
 ```
 
-A no-match reputation response is `unknown`, never proof that a URL is benign. Model names are configurable because provider availability may change.
+A no-match reputation response is `unknown`, never proof that a URL is benign. The v5 provider decodes Google's bounded protobuf HTTP response before normalising it into Agent evidence. Model names are configurable because provider availability may change.
+
+VirusTotal is also optional and can add positive or negative multi-engine reputation:
+
+```env
+VIRUSTOTAL_API_KEY=...
+VIRUSTOTAL_MIN_HARMLESS=10
+VIRUSTOTAL_MALICIOUS_THRESHOLD=2
+VIRUSTOTAL_MAX_AGE_DAYS=90
+```
+
+The VirusTotal integration reads only an existing URL report. It does not submit a missing URL, request a rescan, or treat a stale or weak-consensus report as benign. Keep `AGENT_MAX_TOOL_CALLS=4` when all four tools are configured.
 
 For explicit dependency injection:
 
@@ -91,16 +107,18 @@ from agent import (
     GoogleSafeBrowsingProvider,
     SandboxHTTPProvider,
     URLRiskAgent,
+    VirusTotalURLProvider,
 )
 
 agent = URLRiskAgent(
     reputation_provider=GoogleSafeBrowsingProvider("..."),
+    virustotal_provider=VirusTotalURLProvider("..."),
     sandbox_provider=SandboxHTTPProvider(
         "http://sandbox-worker:9000",
         shared_secret="...",
     ),
     orchestrator=DeepSeekOrchestrator("...", model="..."),
-    max_tool_calls=3,
+    max_tool_calls=4,
     require_sandbox=True,
 )
 ```
@@ -137,5 +155,5 @@ The unit tests use fake model responses and fake HTTP clients; they do not requi
 
 - Local URL features are indicators, not proof of safety or maliciousness.
 - A BrowserContext is not a substitute for container and network isolation.
-- Live DeepSeek, Google Safe Browsing, and browser calls require deployment credentials and infrastructure that are intentionally absent from source control.
+- Live DeepSeek, Google Safe Browsing, VirusTotal, and browser calls require deployment credentials and infrastructure that are intentionally absent from source control.
 - `unknown` means insufficient evidence and must never be presented as safe.

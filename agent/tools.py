@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import ipaddress
 import re
+import time
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Mapping, Optional, Protocol, Tuple
+from typing import Any, Callable, Mapping, Optional, Protocol, Tuple
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
 from .models import EvidenceItem
@@ -108,6 +109,23 @@ class ReputationProvider(Protocol):
 
 
 @dataclass(frozen=True)
+class VirusTotalURLRecord:
+    """Bounded fields from an existing VirusTotal URL analysis report."""
+
+    harmless: int
+    malicious: int
+    suspicious: int
+    undetected: int
+    reputation: int
+    last_analysis_date: Optional[int]
+
+
+class VirusTotalURLProvider(Protocol):
+    def lookup(self, url: str) -> Optional[VirusTotalURLRecord]:
+        """Return an existing URL report without submitting or rescanning the URL."""
+
+
+@dataclass(frozen=True)
 class SandboxRecord:
     """Sanitised response from the isolated browser worker."""
 
@@ -134,12 +152,11 @@ class ToolObservation:
     details: Mapping[str, Any] = field(default_factory=dict)
 
     def to_model_payload(self) -> Mapping[str, Any]:
-        """Return JSON-safe data for orchestration; raw HTML is never included."""
+        """Return facts for orchestration without exposing fallback scoring weights."""
 
         return {
             "source": self.source,
             "status": self.status,
-            "score_delta": self.score_delta,
             "verdict": self.verdict.value if self.verdict else None,
             "evidence": [item.to_dict() for item in self.evidence],
             "details": dict(self.details),
@@ -392,6 +409,144 @@ class ReputationTool:
         )
 
 
+class VirusTotalURLTool:
+    """Turn an existing VirusTotal URL report into bounded Agent evidence."""
+
+    name = "lookup_virustotal_url"
+    description = (
+        "Read an existing VirusTotal report for the fixed URL without submitting or "
+        "rescanning it. Use multi-engine malicious, suspicious and harmless counts as "
+        "reputation evidence. A missing or stale report is unknown. It has no arguments."
+    )
+
+    def __init__(
+        self,
+        provider: VirusTotalURLProvider,
+        *,
+        min_harmless: int = 10,
+        malicious_threshold: int = 2,
+        max_age_days: int = 90,
+        now: Optional[Callable[[], float]] = None,
+    ) -> None:
+        if not 1 <= min_harmless <= 1000:
+            raise ValueError("VirusTotal harmless threshold must be from 1 to 1000")
+        if not 1 <= malicious_threshold <= 1000:
+            raise ValueError("VirusTotal malicious threshold must be from 1 to 1000")
+        if not 1 <= max_age_days <= 3650:
+            raise ValueError("VirusTotal maximum report age must be from 1 to 3650 days")
+        self._provider = provider
+        self._min_harmless = min_harmless
+        self._malicious_threshold = malicious_threshold
+        self._max_age_days = max_age_days
+        self._now = now or time.time
+
+    def inspect(self, context: URLContext) -> ToolObservation:
+        record = self._provider.lookup(context.sanitised_lookup_url)
+        if record is None:
+            return self._unknown(
+                "virustotal_no_report",
+                "VirusTotal has no existing analysis report for this URL.",
+            )
+
+        age_days = self._analysis_age_days(record.last_analysis_date)
+        details = {
+            "harmless": record.harmless,
+            "malicious": record.malicious,
+            "suspicious": record.suspicious,
+            "undetected": record.undetected,
+            "reputation": record.reputation,
+            "analysis_age_days": age_days,
+        }
+        source = "virustotal-url-v3"
+
+        if record.malicious >= self._malicious_threshold:
+            return ToolObservation(
+                self.name,
+                "ok",
+                80,
+                (
+                    EvidenceItem(
+                        source,
+                        "confirmed_malicious",
+                        "high",
+                        "Multiple VirusTotal engines identify the URL as malicious.",
+                    ),
+                ),
+                verdict=ReputationVerdict.MALICIOUS,
+                details=details,
+            )
+
+        if record.malicious or record.suspicious:
+            return ToolObservation(
+                self.name,
+                "ok",
+                22,
+                (
+                    EvidenceItem(
+                        source,
+                        "virustotal_mixed_verdict",
+                        "medium",
+                        "VirusTotal contains a limited or mixed suspicious result for the URL.",
+                    ),
+                ),
+                verdict=ReputationVerdict.UNKNOWN,
+                details=details,
+            )
+
+        if age_days is None or age_days > self._max_age_days:
+            return self._unknown(
+                "virustotal_report_stale",
+                "VirusTotal has no sufficiently recent analysis for a positive reputation decision.",
+                details,
+            )
+
+        if record.harmless >= self._min_harmless:
+            return ToolObservation(
+                self.name,
+                "ok",
+                -8,
+                (
+                    EvidenceItem(
+                        source,
+                        "known_benign",
+                        "info",
+                        "A recent VirusTotal report has strong multi-engine harmless consensus and no malicious or suspicious results.",
+                    ),
+                ),
+                verdict=ReputationVerdict.BENIGN,
+                details=details,
+            )
+
+        return self._unknown(
+            "virustotal_insufficient_consensus",
+            "VirusTotal does not have enough harmless consensus for a positive reputation decision.",
+            details,
+        )
+
+    def _analysis_age_days(self, timestamp: Optional[int]) -> Optional[int]:
+        if timestamp is None:
+            return None
+        age_seconds = self._now() - timestamp
+        if age_seconds < -86400:
+            return None
+        return max(0, int(age_seconds // 86400))
+
+    def _unknown(
+        self,
+        code: str,
+        description: str,
+        details: Optional[Mapping[str, Any]] = None,
+    ) -> ToolObservation:
+        return ToolObservation(
+            self.name,
+            "unknown",
+            0,
+            (EvidenceItem("virustotal-url-v3", code, "unknown", description),),
+            verdict=ReputationVerdict.UNKNOWN,
+            details=dict(details or {}),
+        )
+
+
 class SandboxPageTool:
     """Adapt the separately deployed browser worker to the Agent tool contract."""
 
@@ -413,10 +568,22 @@ class SandboxPageTool:
         )
         details = dict(record.details)
         details["final_url"] = record.final_url
+        evidence = list(record.evidence)
+        if record.status == "ok" and not any(
+            item.code == "sandbox_inspection_completed" for item in evidence
+        ):
+            evidence.append(
+                EvidenceItem(
+                    "sandbox_page",
+                    "sandbox_inspection_completed",
+                    "info",
+                    "The isolated browser completed the bounded page inspection.",
+                )
+            )
         return ToolObservation(
             source=self.name,
             status=record.status,
             score_delta=min(score_delta, 70),
-            evidence=record.evidence,
+            evidence=tuple(evidence),
             details=details,
         )

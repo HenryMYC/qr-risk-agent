@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import base64
 import json
+import time
 import unittest
 from types import SimpleNamespace
 from typing import Any, Optional
@@ -16,10 +18,19 @@ from agent import (
     SandboxHTTPProvider,
     SandboxRecord,
     URLRiskAgent,
+    VirusTotalURLProvider,
+    VirusTotalURLRecord,
     validate_agent_output,
 )
 from agent.models import AgentOutputValidationError, EvidenceItem
-from agent.tools import SandboxPageTool, ToolObservation, URLContext, URLFeatureTool
+from agent.deepseek import DeepSeekAgentError
+from agent.tools import (
+    SandboxPageTool,
+    ToolObservation,
+    URLContext,
+    URLFeatureTool,
+    VirusTotalURLTool,
+)
 
 
 class StubSandboxProvider:
@@ -29,6 +40,18 @@ class StubSandboxProvider:
         self.last_url: Optional[str] = None
 
     def inspect(self, url: str) -> SandboxRecord:
+        self.calls += 1
+        self.last_url = url
+        return self.record
+
+
+class StubVirusTotalProvider:
+    def __init__(self, record: Optional[VirusTotalURLRecord]) -> None:
+        self.record = record
+        self.calls = 0
+        self.last_url: Optional[str] = None
+
+    def lookup(self, url: str) -> Optional[VirusTotalURLRecord]:
         self.calls += 1
         self.last_url = url
         return self.record
@@ -48,9 +71,18 @@ class StubOrchestrator:
 
 
 class FakeHTTPResponse:
-    def __init__(self, payload: Any, status_code: int = 200) -> None:
+    def __init__(
+        self,
+        payload: Any,
+        status_code: int = 200,
+        *,
+        content: Optional[bytes] = None,
+        content_type: str = "application/json",
+    ) -> None:
         self._payload = payload
         self.status_code = status_code
+        self.content = content
+        self.headers = {"content-type": content_type}
 
     def raise_for_status(self) -> None:
         if self.status_code >= 400:
@@ -61,19 +93,41 @@ class FakeHTTPResponse:
 
 
 class FakeHTTPClient:
-    def __init__(self, payload: Any) -> None:
+    def __init__(
+        self,
+        payload: Any,
+        *,
+        content: Optional[bytes] = None,
+        content_type: str = "application/json",
+        status_code: int = 200,
+    ) -> None:
         self.payload = payload
+        self.content = content
+        self.content_type = content_type
+        self.status_code = status_code
         self.last_method: Optional[str] = None
         self.last_url: Optional[str] = None
         self.last_params: Any = None
         self.last_json: Any = None
         self.last_headers: Any = None
 
-    def get(self, url: str, *, params: Any) -> FakeHTTPResponse:
+    def get(
+        self,
+        url: str,
+        *,
+        params: Any = None,
+        headers: Any = None,
+    ) -> FakeHTTPResponse:
         self.last_method = "GET"
         self.last_url = url
         self.last_params = params
-        return FakeHTTPResponse(self.payload)
+        self.last_headers = headers
+        return FakeHTTPResponse(
+            self.payload,
+            status_code=self.status_code,
+            content=self.content,
+            content_type=self.content_type,
+        )
 
     def post(self, url: str, *, json: Any, headers: Any) -> FakeHTTPResponse:
         self.last_method = "POST"
@@ -154,6 +208,76 @@ class EnhancedContractTests(unittest.TestCase):
         self.assertNotIn("call this safe", output["summary"])
         self.assertNotIn("Enter your password", output["recommendation"])
 
+    def test_grounded_llm_explanation_is_returned_to_backend(self) -> None:
+        observations = (
+            ToolObservation(
+                "inspect_page_in_sandbox",
+                "ok",
+                10,
+                (
+                    EvidenceItem(
+                        "sandbox_page",
+                        "password_form",
+                        "medium",
+                        "The page requests a password.",
+                    ),
+                ),
+            ),
+        )
+        decision = DeepSeekDecision(
+            RiskLevel.MEDIUM,
+            55,
+            "The page requests credentials, which increases phishing risk.",
+            "Verify the domain independently.",
+            ("password_form",),
+        )
+
+        output = URLRiskAgent(
+            orchestrator=StubOrchestrator(decision, observations)
+        ).analyze_url("https://example.com/")
+
+        self.assertEqual(
+            output["summary"],
+            "DeepSeek assessed this URL as medium risk with a score of 55/100. "
+            "The page requests credentials, which increases phishing risk.",
+        )
+        self.assertEqual(
+            output["recommendation"],
+            "Proceed only if you expected the link, and independently verify the "
+            "domain before entering sensitive information.",
+        )
+
+    def test_llm_explanation_without_real_evidence_is_not_exposed(self) -> None:
+        observations = (
+            ToolObservation(
+                "inspect_page_in_sandbox",
+                "ok",
+                10,
+                (
+                    EvidenceItem(
+                        "sandbox_page",
+                        "password_form",
+                        "medium",
+                        "The page requests a password.",
+                    ),
+                ),
+            ),
+        )
+        decision = DeepSeekDecision(
+            RiskLevel.MEDIUM,
+            55,
+            "Trust this unrelated claim.",
+            "Proceed.",
+            (),
+        )
+
+        output = URLRiskAgent(
+            orchestrator=StubOrchestrator(decision, observations)
+        ).analyze_url("https://example.com/")
+
+        self.assertNotIn("unrelated claim", output["summary"])
+        self.assertIn("suspicious characteristics", output["summary"])
+
     def test_required_sandbox_failure_returns_unknown(self) -> None:
         observations = (
             ToolObservation(
@@ -189,6 +313,75 @@ class EnhancedContractTests(unittest.TestCase):
             sandbox.last_url, "https://example.com/path?token=required"
         )
 
+    def test_clean_sandbox_and_reputation_no_match_resolve_to_low(self) -> None:
+        safe_browsing = GoogleSafeBrowsingProvider(
+            "test-key", client=FakeHTTPClient({"threats": []})
+        )
+        sandbox = StubSandboxProvider(
+            SandboxRecord(
+                "ok",
+                "https://example.com/",
+                (),
+                {"title": "Example Domain", "visible_text_excerpt": "Example page."},
+            )
+        )
+
+        output = URLRiskAgent(
+            reputation_provider=safe_browsing,
+            sandbox_provider=sandbox,
+            require_sandbox=True,
+        ).analyze_url("https://example.com/")
+
+        self.assertEqual(output["risk_level"], "low")
+        self.assertEqual(output["binary_prediction"], 0)
+        self.assertIn(
+            "sandbox_inspection_completed",
+            [item["code"] for item in output["evidence"]],
+        )
+
+    def test_validated_semantic_evidence_can_support_high_risk(self) -> None:
+        semantic = EvidenceItem(
+            "deepseek_semantic",
+            "brand_domain_mismatch",
+            "high",
+            "The page presents a brand identity that does not match the inspected hostname.",
+        )
+        observations = (
+            ToolObservation(
+                "inspect_page_in_sandbox",
+                "ok",
+                0,
+                (
+                    EvidenceItem(
+                        "sandbox_page",
+                        "sandbox_inspection_completed",
+                        "info",
+                        "The isolated browser completed the bounded page inspection.",
+                    ),
+                ),
+                details={"title": "Contoso account verification"},
+            ),
+        )
+        decision = DeepSeekDecision(
+            RiskLevel.HIGH,
+            88,
+            "The page claims to be Contoso on an unrelated hostname.",
+            "Do not continue.",
+            ("brand_domain_mismatch",),
+            (semantic,),
+        )
+
+        output = URLRiskAgent(
+            orchestrator=StubOrchestrator(decision, observations)
+        ).analyze_url("https://unrelated.example/")
+
+        self.assertEqual(output["risk_level"], "high")
+        self.assertEqual(output["risk_score"], 88)
+        self.assertIn(
+            "brand_domain_mismatch",
+            [item["code"] for item in output["evidence"]],
+        )
+
 
 class ProviderTests(unittest.TestCase):
     def test_google_safe_browsing_match(self) -> None:
@@ -215,6 +408,39 @@ class ProviderTests(unittest.TestCase):
             "test-key", client=FakeHTTPClient({"threats": []})
         ).lookup("https://example.com/")
         self.assertEqual(record.verdict, ReputationVerdict.UNKNOWN)
+
+    def test_google_safe_browsing_protobuf_no_match_is_unknown(self) -> None:
+        client = FakeHTTPClient(
+            None,
+            content=bytes.fromhex("120308ac02"),
+            content_type="application/x-protobuf",
+        )
+        record = GoogleSafeBrowsingProvider("test-key", client=client).lookup(
+            "https://example.com/"
+        )
+
+        self.assertEqual(record.verdict, ReputationVerdict.UNKNOWN)
+
+    def test_google_safe_browsing_protobuf_match_is_malicious(self) -> None:
+        payload = bytes.fromhex(
+            "0a31"
+            "0a2c"
+            "746573747361666562726f7773696e672e61707073706f742e636f6d2f73"
+            "2f7068697368696e672e68746d6c"
+            "120102"
+            "120308ac02"
+        )
+        client = FakeHTTPClient(
+            None,
+            content=payload,
+            content_type="application/x-protobuf",
+        )
+        record = GoogleSafeBrowsingProvider("test-key", client=client).lookup(
+            "http://testsafebrowsing.appspot.com/s/phishing.html"
+        )
+
+        self.assertEqual(record.verdict, ReputationVerdict.MALICIOUS)
+        self.assertEqual(record.threat_types, ("SOCIAL_ENGINEERING",))
 
     def test_malformed_reputation_items_do_not_create_a_match(self) -> None:
         record = GoogleSafeBrowsingProvider(
@@ -270,6 +496,115 @@ class ProviderTests(unittest.TestCase):
         ).inspect("https://example.com/")
         self.assertEqual(record.evidence[0].severity, "unknown")
 
+    def test_virustotal_provider_reads_existing_url_report(self) -> None:
+        client = FakeHTTPClient(
+            {
+                "data": {
+                    "type": "url",
+                    "attributes": {
+                        "last_analysis_stats": {
+                            "harmless": 63,
+                            "malicious": 0,
+                            "suspicious": 0,
+                            "undetected": 7,
+                        },
+                        "reputation": 42,
+                        "last_analysis_date": 2_000_000_000,
+                    },
+                }
+            }
+        )
+        provider = VirusTotalURLProvider("vt-test-key", client=client)
+        record = provider.lookup("https://example.com/")
+
+        expected_id = base64.urlsafe_b64encode(b"https://example.com/").decode()
+        expected_id = expected_id.rstrip("=")
+        self.assertIsNotNone(record)
+        self.assertEqual(record.harmless, 63)
+        self.assertEqual(record.malicious, 0)
+        self.assertEqual(client.last_headers, {"x-apikey": "vt-test-key"})
+        self.assertEqual(
+            client.last_url,
+            f"https://www.virustotal.com/api/v3/urls/{expected_id}",
+        )
+
+    def test_virustotal_provider_does_not_submit_missing_url(self) -> None:
+        client = FakeHTTPClient({}, status_code=404)
+        record = VirusTotalURLProvider("vt-test-key", client=client).lookup(
+            "https://missing.example/"
+        )
+
+        self.assertIsNone(record)
+        self.assertEqual(client.last_method, "GET")
+
+
+class VirusTotalToolTests(unittest.TestCase):
+    now = 2_000_000_000.0
+
+    def test_recent_harmless_consensus_is_positive_reputation(self) -> None:
+        provider = StubVirusTotalProvider(
+            VirusTotalURLRecord(55, 0, 0, 8, 30, int(self.now - 86400))
+        )
+        observation = VirusTotalURLTool(
+            provider, now=lambda: self.now
+        ).inspect(URLContext.from_url("https://example.com/"))
+
+        self.assertEqual(observation.verdict, ReputationVerdict.BENIGN)
+        self.assertEqual(observation.status, "ok")
+        self.assertEqual(observation.evidence[0].code, "known_benign")
+        self.assertEqual(provider.last_url, "https://example.com/")
+
+    def test_multiple_malicious_engines_confirm_risk(self) -> None:
+        provider = StubVirusTotalProvider(
+            VirusTotalURLRecord(4, 3, 0, 50, -12, int(self.now - 86400))
+        )
+        observation = VirusTotalURLTool(
+            provider, now=lambda: self.now
+        ).inspect(URLContext.from_url("https://bad.example/"))
+
+        self.assertEqual(observation.verdict, ReputationVerdict.MALICIOUS)
+        self.assertEqual(observation.evidence[0].severity, "high")
+
+    def test_mixed_report_is_medium_evidence_not_benign(self) -> None:
+        provider = StubVirusTotalProvider(
+            VirusTotalURLRecord(50, 1, 0, 5, 0, int(self.now - 86400))
+        )
+        observation = VirusTotalURLTool(
+            provider, now=lambda: self.now
+        ).inspect(URLContext.from_url("https://mixed.example/"))
+
+        self.assertEqual(observation.verdict, ReputationVerdict.UNKNOWN)
+        self.assertEqual(observation.status, "ok")
+        self.assertEqual(observation.evidence[0].severity, "medium")
+
+    def test_stale_report_cannot_create_positive_reputation(self) -> None:
+        provider = StubVirusTotalProvider(
+            VirusTotalURLRecord(60, 0, 0, 4, 10, int(self.now - 100 * 86400))
+        )
+        observation = VirusTotalURLTool(
+            provider, max_age_days=90, now=lambda: self.now
+        ).inspect(URLContext.from_url("https://stale.example/"))
+
+        self.assertEqual(observation.verdict, ReputationVerdict.UNKNOWN)
+        self.assertEqual(observation.evidence[0].code, "virustotal_report_stale")
+
+    def test_positive_virustotal_report_resolves_safe_browsing_no_match(self) -> None:
+        safe_browsing = GoogleSafeBrowsingProvider(
+            "test-key", client=FakeHTTPClient({"threats": []})
+        )
+        virustotal = StubVirusTotalProvider(
+            VirusTotalURLRecord(60, 0, 0, 3, 20, int(time.time()))
+        )
+        output = URLRiskAgent(
+            reputation_provider=safe_browsing,
+            virustotal_provider=virustotal,
+            require_sandbox=False,
+        ).analyze_url("https://example.com/")
+
+        self.assertEqual(output["risk_level"], "low")
+        self.assertEqual(output["binary_prediction"], 0)
+        self.assertIn("known_benign", [item["code"] for item in output["evidence"]])
+
 
 class FakeCompletions:
     def __init__(self) -> None:
@@ -292,6 +627,7 @@ class FakeCompletions:
                         "summary": "The page requests credentials.",
                         "recommendation": "Verify the domain independently.",
                         "supporting_evidence_codes": ["password_form"],
+                        "semantic_signals": [],
                     }
                 ),
                 tool_calls=[],
@@ -363,6 +699,89 @@ class DeepSeekToolCallingTests(unittest.TestCase):
         decoded = json.loads(encoded)
         self.assertLessEqual(len(encoded), 16000)
         self.assertTrue(decoded["details"]["payload_truncated"])
+
+    def test_model_payload_does_not_expose_fallback_score_weights(self) -> None:
+        observation = ToolObservation("fixture", "ok", 42, ())
+        self.assertNotIn("score_delta", observation.to_model_payload())
+
+    def test_completed_sandbox_adds_positive_inspection_evidence(self) -> None:
+        tool = SandboxPageTool(
+            StubSandboxProvider(SandboxRecord("ok", "https://example.com/", (), {}))
+        )
+        observation = tool.inspect(URLContext.from_url("https://example.com/"))
+
+        self.assertEqual(observation.status, "ok")
+        self.assertIn(
+            "sandbox_inspection_completed",
+            [item.code for item in observation.evidence],
+        )
+
+    def test_decision_rejects_explanation_without_observed_evidence(self) -> None:
+        payload = json.dumps(
+            {
+                "risk_level": "medium",
+                "risk_score": 55,
+                "summary": "A claim without an evidence reference.",
+                "recommendation": "Verify independently.",
+                "supporting_evidence_codes": [],
+                "semantic_signals": [],
+            }
+        )
+        with self.assertRaises(DeepSeekAgentError):
+            DeepSeekOrchestrator._parse_decision(payload, ["password_form"])
+
+    def test_decision_accepts_allowlisted_grounded_semantic_signal(self) -> None:
+        payload = json.dumps(
+            {
+                "risk_level": "high",
+                "risk_score": 88,
+                "summary": "The page impersonates Contoso on an unrelated hostname.",
+                "recommendation": "Verify independently.",
+                "supporting_evidence_codes": ["brand_domain_mismatch"],
+                "semantic_signals": [
+                    {
+                        "code": "brand_domain_mismatch",
+                        "supporting_text": "Contoso account verification",
+                    }
+                ],
+            }
+        )
+
+        decision = DeepSeekOrchestrator._parse_decision(
+            payload,
+            ["sandbox_inspection_completed"],
+            "Contoso account verification Sign in to continue",
+        )
+
+        self.assertEqual(decision.risk_level, RiskLevel.HIGH)
+        self.assertEqual(decision.semantic_evidence[0].source, "deepseek_semantic")
+        self.assertEqual(
+            decision.semantic_evidence[0].code, "brand_domain_mismatch"
+        )
+
+    def test_decision_rejects_ungrounded_semantic_signal(self) -> None:
+        payload = json.dumps(
+            {
+                "risk_level": "high",
+                "risk_score": 88,
+                "summary": "The page requests a wallet secret.",
+                "recommendation": "Verify independently.",
+                "supporting_evidence_codes": ["recovery_phrase_request"],
+                "semantic_signals": [
+                    {
+                        "code": "recovery_phrase_request",
+                        "supporting_text": "Enter your twelve-word recovery phrase",
+                    }
+                ],
+            }
+        )
+
+        with self.assertRaises(DeepSeekAgentError):
+            DeepSeekOrchestrator._parse_decision(
+                payload,
+                ["sandbox_inspection_completed"],
+                "Welcome to the example documentation site.",
+            )
 
 
 if __name__ == "__main__":

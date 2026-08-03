@@ -3,7 +3,11 @@
 from .deepseek import DeepSeekDecision, DeepSeekOrchestrator
 from .factory import build_agent_from_env
 from .models import AgentOutputValidationError, RiskLevel, validate_agent_output
-from .providers import GoogleSafeBrowsingProvider, SandboxHTTPProvider
+from .providers import (
+    GoogleSafeBrowsingProvider,
+    SandboxHTTPProvider,
+    VirusTotalURLProvider,
+)
 from .service import URLRiskAgent, analyze_url
 from .tools import (
     ReputationProvider,
@@ -11,6 +15,7 @@ from .tools import (
     ReputationVerdict,
     SandboxProvider,
     SandboxRecord,
+    VirusTotalURLRecord,
 )
 
 __all__ = [
@@ -26,6 +31,8 @@ __all__ = [
     "SandboxProvider",
     "SandboxRecord",
     "URLRiskAgent",
+    "VirusTotalURLProvider",
+    "VirusTotalURLRecord",
     "analyze_url",
     "build_agent_from_env",
     "validate_agent_output",
