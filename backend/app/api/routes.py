@@ -3,6 +3,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from fastapi import APIRouter, File, Request, UploadFile
+from starlette.concurrency import run_in_threadpool
 
 from app.agent.service import run_agent
 from app.exceptions import file_too_large, unsupported_file_type
@@ -43,6 +44,8 @@ async def _analyse(request: Request, url: str) -> AnalyzeSuccessResponse:
             request.app.state.agent_service,
             url,
             request.app.state.settings.agent_timeout_seconds,
+            request.app.state.agent_executor,
+            request.app.state.agent_limiter,
         )
         response = AnalyzeSuccessResponse(
             analysis_id=analysis_id,
@@ -96,6 +99,6 @@ async def analyze_qr(
     if len(image_bytes) > limit:
         raise file_too_large()
 
-    url = validate_url(decode_qr(image_bytes))
+    decoded = await run_in_threadpool(decode_qr, image_bytes)
+    url = validate_url(decoded)
     return await _analyse(request, url)
-

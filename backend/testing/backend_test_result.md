@@ -11,8 +11,8 @@
 ## Result
 
 ```text
-.............................                                            [100%]
-29 passed
+................................                                         [100%]
+32 passed
 ```
 
 ## Coverage Mapping
@@ -31,3 +31,5 @@
 | BE-T10 | Unknown exception returns safe 500 without internal details |
 
 Additional tests cover file size limits, CORS, OpenAPI paths, strict risk score and risk level validation, all four Mock risk states, Agent unavailability, and the Real Agent callable adapter.
+
+Concurrency tests additionally verify that two QR requests decode in worker threads, Agent execution does not exceed the configured limit, and waiting for Agent capacity is included in the total timeout.

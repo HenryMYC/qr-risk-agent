@@ -32,6 +32,7 @@ def settings_with_timeout(settings: Settings, timeout: float) -> Settings:
     return Settings(
         use_mock_agent=True,
         agent_timeout_seconds=timeout,
+        agent_max_concurrency=settings.agent_max_concurrency,
         max_upload_bytes=settings.max_upload_bytes,
         cors_origins=settings.cors_origins,
         real_agent_callable="",
@@ -81,4 +82,3 @@ def test_agent_connection_failure_returns_503(settings: Settings) -> None:
         )
 
     assert_error(response, 503, "AGENT_UNAVAILABLE", True)
-

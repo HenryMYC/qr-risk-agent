@@ -1,3 +1,5 @@
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import logging
 from typing import Optional
 
@@ -36,6 +38,10 @@ def create_app(
 ) -> FastAPI:
     resolved_settings = settings or Settings.from_env()
     resolved_service = agent_service or create_agent_service(resolved_settings)
+    agent_executor = ThreadPoolExecutor(
+        max_workers=resolved_settings.agent_max_concurrency,
+        thread_name_prefix="fit5238-agent",
+    )
 
     application = FastAPI(
         title="FIT5238 QR and URL Risk Analysis API",
@@ -44,6 +50,10 @@ def create_app(
     )
     application.state.settings = resolved_settings
     application.state.agent_service = resolved_service
+    application.state.agent_executor = agent_executor
+    application.state.agent_limiter = asyncio.BoundedSemaphore(
+        resolved_settings.agent_max_concurrency
+    )
 
     application.add_middleware(
         CORSMiddleware,
@@ -52,6 +62,10 @@ def create_app(
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type"],
     )
+
+    @application.on_event("shutdown")
+    def shutdown_agent_executor() -> None:
+        agent_executor.shutdown(wait=False, cancel_futures=True)
 
     @application.exception_handler(AppError)
     async def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:
@@ -81,4 +95,3 @@ def create_app(
 
 
 app = create_app()
-

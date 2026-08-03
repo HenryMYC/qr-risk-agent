@@ -36,7 +36,7 @@ The 22 rejected cases returned the following backend errors:
 The backend automated test suite also completed successfully:
 
 ```text
-29 passed
+32 passed
 ```
 
 ## Conclusion

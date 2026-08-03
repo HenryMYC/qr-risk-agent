@@ -58,6 +58,7 @@ def test_oversized_file_returns_413(settings: Settings) -> None:
     small_limit_settings = Settings(
         use_mock_agent=True,
         agent_timeout_seconds=settings.agent_timeout_seconds,
+        agent_max_concurrency=settings.agent_max_concurrency,
         max_upload_bytes=10,
         cors_origins=settings.cors_origins,
         real_agent_callable="",
@@ -79,4 +80,3 @@ def test_qr_containing_non_http_url_returns_invalid_url(client: TestClient) -> N
     )
 
     assert_error(response, 422, "INVALID_URL", False)
-

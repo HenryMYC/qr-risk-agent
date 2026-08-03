@@ -42,7 +42,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 | Variable | Default | Purpose |
 |---|---|---|
 | `USE_MOCK_AGENT` | `true` | Select Mock or Real Agent mode |
-| `AGENT_TIMEOUT_SECONDS` | `30` | Maximum Agent call duration |
+| `AGENT_TIMEOUT_SECONDS` | `30` | Total budget for waiting for capacity and running the Agent |
+| `AGENT_MAX_CONCURRENCY` | `2` | Maximum simultaneous Agent calls per backend process |
 | `MAX_UPLOAD_BYTES` | `5242880` | Maximum QR image size |
 | `ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated allowed frontend origins |
 | `OPENAI_API_KEY` | placeholder | Real key belongs only in local `.env` or deployment secrets |
@@ -56,6 +57,10 @@ REAL_AGENT_CALLABLE=agent.main:analyze_url
 ```
 
 The real function must implement `analyze_url(url: str) -> dict` and return the frozen Agent fields. The actual module path must be confirmed with the Agent and integration owners; this does not change the external API.
+
+OpenCV decoding runs in a worker thread so QR requests do not block the FastAPI event loop. Agent calls use a dedicated bounded thread pool. A timed-out synchronous Agent can continue running in its worker thread, so the slot remains occupied until that call finishes.
+
+`AGENT_TIMEOUT_SECONDS` covers both waiting for an Agent slot and executing the Agent. Every network, LLM, or other tool used by the real Agent must enforce its own shorter timeout. If tools run sequentially, their combined timeout budget plus Agent processing time must remain below the backend total timeout. The current deployment uses one backend process; additional Uvicorn workers would each have their own concurrency pool.
 
 ## Request Examples
 
@@ -120,9 +125,8 @@ Run all backend unit and API tests:
 python -m pytest -q
 ```
 
-The tests cover BE-T01 to BE-T10, real QR image decoding, file size limits, schema boundaries, CORS, OpenAPI paths, Mock/Real Agent contracts, and prevention of internal error leakage.
+The tests cover BE-T01 to BE-T10, real QR image decoding, file size limits, schema boundaries, CORS, OpenAPI paths, Mock/Real Agent contracts, prevention of internal error leakage, QR thread offloading, Agent concurrency limits, and timeout behaviour while waiting for Agent capacity.
 
 ## Repository Rules
 
 Course code must be hosted in the private Faculty of IT GitLab Enterprise repository using HTTPS authentication. Do not commit `.env`, API keys, tokens, virtual environments, caches, or generated logs. This backend does not configure an automated CI/CD pipeline because the unit instructions state that FIT GitLab CI/CD performance is heavily limited.
-

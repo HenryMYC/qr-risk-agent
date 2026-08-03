@@ -1,4 +1,5 @@
 import asyncio
+from concurrent.futures import Executor
 import importlib
 from typing import Any, Callable, Dict, Protocol
 
@@ -90,10 +91,29 @@ async def run_agent(
     service: AgentService,
     url: str,
     timeout_seconds: float,
+    executor: Executor,
+    limiter: asyncio.Semaphore,
 ) -> AgentResult:
+    async def execute_limited() -> Dict[str, Any]:
+        await limiter.acquire()
+        loop = asyncio.get_running_loop()
+        try:
+            future = loop.run_in_executor(executor, service.analyze_url, url)
+        except Exception:
+            limiter.release()
+            raise
+
+        def release_slot(completed: asyncio.Future) -> None:
+            limiter.release()
+            if not completed.cancelled():
+                completed.exception()
+
+        future.add_done_callback(release_slot)
+        return await asyncio.shield(future)
+
     try:
         raw_result = await asyncio.wait_for(
-            asyncio.to_thread(service.analyze_url, url),
+            execute_limited(),
             timeout=timeout_seconds,
         )
     except asyncio.TimeoutError as exc:

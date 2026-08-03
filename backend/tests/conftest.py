@@ -13,6 +13,7 @@ def settings() -> Settings:
     return Settings(
         use_mock_agent=True,
         agent_timeout_seconds=0.5,
+        agent_max_concurrency=2,
         max_upload_bytes=5 * 1024 * 1024,
         cors_origins=("http://localhost:5173",),
         real_agent_callable="",
@@ -42,4 +43,3 @@ def valid_agent_result(url: str = "https://www.monash.edu") -> Dict[str, Any]:
 def build_client(settings: Settings, agent_service: object) -> TestClient:
     app = create_app(settings=settings, agent_service=agent_service)
     return TestClient(app, raise_server_exceptions=False)
-
