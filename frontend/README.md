@@ -72,3 +72,31 @@ types are defined in `src/types/api.ts`; the client maps `error.retryable` to
 an `ApiClientError` for the UI layer to handle. The response still contains
 `input_url` and `final_url` because these fields describe the URL decoded from
 the uploaded QR image.
+
+## Local FastAPI integration
+
+The backend implementation is available in `../backend`. From the repository
+root, install its development dependencies with Python 3.11 and start Mock
+Agent mode without creating a real `.env` file:
+
+```bash
+cd backend
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+USE_MOCK_AGENT=true ALLOWED_ORIGINS=http://localhost:5173 \
+  .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In another terminal, start the frontend with `npm run dev`. The default
+`VITE_API_BASE_URL` is `http://localhost:8000`; a local `frontend/.env` may
+override it, but must not be committed.
+
+The integration path is:
+
+```text
+QR image upload -> POST /api/analyze-qr (multipart field: file)
+-> QR decode -> Mock/Real Agent -> typed result or typed error
+```
+
+The browser smoke check used `data/qr_images/demo/QR_DEMO_001.png` for a
+successful Unknown result and `QR_DEMO_005.png` for a `QR_NOT_FOUND` error.

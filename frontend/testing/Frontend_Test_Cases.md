@@ -52,3 +52,6 @@ remains `Not Run`.
 - Result regression coverage: Low / Medium / High / Unknown and Agent Timeout / Retry tests passed
 - Responsive check: decoded long URL and long summary remain within the viewport
 - Browser console: no error-level messages during the responsive result check
+- Live FastAPI integration: `QR_DEMO_001.png` returned HTTP 200 with a decoded URL and Unknown result
+- Live FastAPI error integration: `QR_DEMO_005.png` returned `QR_NOT_FOUND` with no Retry action
+- Backend regression suite: 32 tests passed on Python 3.11.15
