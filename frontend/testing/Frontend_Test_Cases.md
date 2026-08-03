@@ -7,11 +7,11 @@ workflow exists, the acceptance status remains `Not Run`.
 | Test ID | Requirement | Scenario | Expected result | Status |
 | --- | --- | --- | --- | --- |
 | FE-T01 | FE-01 | Submit a valid HTTP or HTTPS URL | One `/api/analyze-url` request is sent and the success result is displayed | Not Run |
-| FE-T02 | FE-01 | Submit an empty URL | No API request is sent; a required-field message is shown | Not Run |
-| FE-T03 | FE-01 | Submit `ftp://` or another unsupported protocol | No API request is sent; only HTTP/HTTPS is accepted | Not Run |
-| FE-T04 | FE-02 | Upload a valid PNG or JPEG QR image | File name and size are shown; one `/api/analyze-qr` request is sent | Not Run |
-| FE-T05 | FE-02 | Upload a PDF or another unsupported file | Upload is rejected with a readable file-format message | Not Run |
-| FE-T06 | FE-03 | Click Analyze repeatedly while a request is pending | Button is disabled and only one request is sent | Not Run |
+| FE-T02 | FE-01 | Submit an empty URL | No API request is sent; a required-field message is shown | Pass |
+| FE-T03 | FE-01 | Submit `ftp://` or another unsupported protocol | No API request is sent; only HTTP/HTTPS is accepted | Pass |
+| FE-T04 | FE-02 | Upload a valid PNG or JPEG QR image | File name and size are shown; one `/api/analyze-qr` request is sent | Pass |
+| FE-T05 | FE-02 | Upload a PDF or another unsupported file | Upload is rejected with a readable file-format message | Pass |
+| FE-T06 | FE-03 | Click Analyze repeatedly while a request is pending | Button is disabled and only one request is sent | Pass |
 | FE-T07 | FE-04 | Render Low, Medium and High Mock responses | Risk text, score, summary and recommendation map correctly | Not Run |
 | FE-T08 | FE-04 | Render an Unknown Mock response | Unknown is not shown as safe; cautious recommendation is shown | Not Run |
 | FE-T09 | FE-05 | Receive an Agent timeout response | A readable error is shown; Retry is available; original input is preserved | Not Run |
