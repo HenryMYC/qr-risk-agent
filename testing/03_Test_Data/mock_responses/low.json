@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "analysis_id": "mock-low-001",
+  "input_url": "https://www.monash.edu",
+  "final_url": "https://www.monash.edu",
+  "binary_prediction": 0,
+  "risk_level": "low",
+  "risk_score": 8,
+  "summary": "No strong malicious indicators were detected.",
+  "evidence": [],
+  "recommendation": "The link appears low risk. Continue to use normal caution."
+}
+

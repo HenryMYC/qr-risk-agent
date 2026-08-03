@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "analysis_id": "mock-unknown-001",
+  "input_url": "https://unknown.example.test",
+  "final_url": "https://unknown.example.test",
+  "binary_prediction": null,
+  "risk_level": "unknown",
+  "risk_score": 50,
+  "summary": "There is not enough reliable information to classify this URL.",
+  "evidence": [],
+  "recommendation": "Do not treat this result as safe. Verify the link through another trusted channel before opening it."
+}
+
