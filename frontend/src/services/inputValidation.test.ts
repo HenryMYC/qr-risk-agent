@@ -2,27 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_MAX_UPLOAD_BYTES,
   validateQrFile,
-  validateUrlInput,
 } from './inputValidation';
 
 describe('frontend input validation foundation', () => {
-  it('FE-T02: rejects an empty URL without creating a request', () => {
-    expect(validateUrlInput('')).toEqual({
+  it('FE-T02: rejects a missing QR image', () => {
+    expect(validateQrFile(null)).toEqual({
       valid: false,
-      code: 'INVALID_URL',
-      message: 'Enter a URL before starting the analysis.',
+      code: 'UNSUPPORTED_FILE_TYPE',
+      message: 'Choose a PNG, JPG, or JPEG QR code image.',
     });
-  });
-
-  it('FE-T03: rejects unsupported URL protocols', () => {
-    const result = validateUrlInput('ftp://example.com');
-
-    expect(result.valid).toBe(false);
-    expect(result.code).toBe('INVALID_URL');
-  });
-
-  it('accepts a valid http or https URL', () => {
-    expect(validateUrlInput(' https://example.com/path?q=1 ')).toEqual({ valid: true });
   });
 
   it('FE-T05: rejects files outside the PNG/JPEG allowlist', () => {
