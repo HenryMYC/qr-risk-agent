@@ -20,11 +20,10 @@ Current decision: `Not Ready`
 ## Open Blockers
 
 - `DATA-001`: Dataset image paths do not match repository directory structure.
-- `BLOCK-REAL-AGENT`: Real Agent tests cannot run yet.
+- `BLOCK-REAL-AGENT`: Agent branch tests pass, but full backend integration and E2E Real Agent flow are not verified yet.
 - `BLOCK-DEPLOYMENT`: Deployment smoke test cannot run yet.
 - `BLOCK-README`: README recovery test cannot run yet.
 
 ## Final Notes
 
 Update this file after the final regression round and record the final commit hash used for submission.
-
