@@ -135,7 +135,7 @@ Rationale:
 Deployment evidence:
 
 - `testing/05_Evidence/logs/deployment_smoke_2026-08-04.md`
-- `testing/05_Evidence/videos/deployment_smoke_demo_2026-08-04.webm`
+- `testing/05_Evidence/videos/deployment_smoke_demo_2026-08-04.mp4`
 - `testing/05_Evidence/screenshots/deployment_frontend_home_2026-08-04.png`
 - `testing/05_Evidence/screenshots/deployment_demo_001_benign_result_2026-08-04.png`
 - `testing/05_Evidence/screenshots/deployment_demo_003_malicious_result_2026-08-04.png`
