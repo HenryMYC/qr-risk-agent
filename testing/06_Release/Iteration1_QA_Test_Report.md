@@ -15,7 +15,7 @@ This report records the QA validation status for the FIT5238 QR Risk Agent Itera
 | Local frontend | `http://127.0.0.1:5173` |
 | Local backend | `http://127.0.0.1:8000` |
 | Agent mode for service smoke | Mock Agent |
-| Real provider smoke | Pending local/deployment API keys |
+| Real provider smoke | Passed on deployment server |
 
 ## Rubric Alignment
 
@@ -119,28 +119,33 @@ Closed after retest:
 
 Still open:
 
-- `BLOCK-DEPLOYMENT`: deployed smoke test is not executed yet because no deployment URL has been recorded.
-- `BLOCK-LIVE-PROVIDER-KEYS`: live DeepSeek / Google Safe Browsing / VirusTotal smoke requires filled `backend/.env` keys and should be run locally or on the deployment server.
 - `DATA-003`: validation result `actual` columns remain blank in the source CSVs; executed results are currently recorded in QA evidence logs instead.
 
 ## Current QA Decision
 
-Current decision: `Ready for staging deployment testing, not final release yet`.
+Current decision: `Ready for Iteration 1 system demo`.
 
 Rationale:
 
 - Local integrated MVP, automated tests, build, and dataset regression passed.
-- Deployment smoke and live external-provider smoke remain pending.
-- The system should be deployed to the导师服务器 next, then `E2E-09` should be executed and documented.
+- The导师服务器 deployment smoke test passed with backend `agent_mode=real`.
+- Benign, malicious, and no-QR demo paths were validated with screenshot and video evidence.
+- No open S1/S2 blockers remain. `DATA-003` is a non-blocking documentation follow-up.
+
+Deployment evidence:
+
+- `testing/05_Evidence/logs/deployment_smoke_2026-08-04.md`
+- `testing/05_Evidence/videos/deployment_smoke_demo_2026-08-04.webm`
+- `testing/05_Evidence/screenshots/deployment_frontend_home_2026-08-04.png`
+- `testing/05_Evidence/screenshots/deployment_demo_001_benign_result_2026-08-04.png`
+- `testing/05_Evidence/screenshots/deployment_demo_003_malicious_result_2026-08-04.png`
+- `testing/05_Evidence/screenshots/deployment_demo_005_qr_not_found_2026-08-04.png`
 
 ## Next Test Round
 
 Before opening the final QA Merge Request into `main`:
 
-1. Fill `backend/.env` on the local or deployment environment with the three provider keys.
-2. Start backend and frontend using the README commands.
-3. Run one benign demo QR, one malicious demo QR, and one decode-failure demo QR.
-4. Deploy to the导师服务器.
-5. Run deployed smoke test in an incognito/private browser.
-6. Archive screenshots/logs under `testing/05_Evidence/`.
-7. Update `Release_Decision.md` from staging-ready to final-ready only if the deployed smoke test passes.
+1. Ask one teammate or mentor to verify whether `http://10.193.0.10:5173` is reachable through Monash VPN / FIT network.
+2. If external access is required, ask导师/administrator to provide a reverse proxy or public demo URL.
+3. Keep backend/frontend tmux sessions running until the system demo is complete.
+4. Open the `test/integration -> main` Merge Request for QA deliverables after the team confirms the evidence should be merged.
