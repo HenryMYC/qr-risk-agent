@@ -18,5 +18,6 @@ def decode_qr(image_bytes: bytes) -> str:
     if points is None or not decoded.strip():
         raise qr_not_found()
 
-    return decoded.strip()
-
+    # Preserve the decoder's raw payload.  URL validation and payload
+    # classification belong to downstream services, not image decoding.
+    return decoded

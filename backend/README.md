@@ -1,117 +1,180 @@
-# FIT5238 Iteration 1 FastAPI Backend
+# Backend
 
-This directory contains the Member 2 backend deliverable for the QR and URL risk analysis MVP. It implements BE-00 to BE-07 and backend tests BE-T01 to BE-T10 from the frozen Iteration 1 requirements.
+The Backend is the public FastAPI boundary for the QR Risk Agent. It owns HTTP validation, image handling, QR decoding, OCR observation, payload classification, Agent invocation, response validation, and public-data redaction. The root-level `agent` package owns risk reasoning; the separate `sandbox_worker` owns live browser inspection.
 
-## Fixed API Contract
+## Architecture and technology choices
 
-The backend exposes only the three agreed endpoints:
+```text
+POST /api/analyze-qr
+  -> validate MIME type and bounded upload size
+  -> OpenCV QRCodeDetector --------------------+
+  -> Tesseract OCR, best effort ---------------+ run concurrently
+  -> deterministic payload classifier
+  -> Backend-to-Agent V2 adapter
+  -> bounded Agent thread pool and timeout
+  -> strict Pydantic V2 response validation
+  -> redact sensitive payload fields
+  -> JSON response
+```
 
-| Method | Path | Purpose |
+- **FastAPI + Uvicorn** provide the HTTP service, multipart uploads, OpenAPI output, lifecycle hooks, and CORS middleware.
+- **Pydantic 1.10** enforces strict public and Backend-to-Agent contracts. Unexpected V2 fields are rejected.
+- **OpenCV `QRCodeDetector`** decodes the QR value. Decoding does not infer risk or open the destination.
+- **Tesseract CLI** extracts bounded surrounding text. OCR failure is represented as unavailable and does not prevent successful QR decoding.
+- **Thread offloading** keeps synchronous QR, OCR, and Agent work off the event loop. Agent capacity is bounded independently.
+- **A small process-local TTL cache** avoids repeating QR decode and OCR for identical image bytes. It does not cache final risk decisions.
+
+## Public API
+
+| Method | Path | Current purpose |
 |---|---|---|
-| `GET` | `/api/health` | Return backend status and current Agent mode |
-| `POST` | `/api/analyze-url` | Validate and analyse a manually entered URL |
-| `POST` | `/api/analyze-qr` | Validate an image, decode its QR URL, then analyse it |
+| `GET` | `/api/health` | Return service status and `mock` or `real` Agent mode |
+| `POST` | `/api/analyze-url` | Iteration 1 compatibility endpoint for a JSON HTTP(S) URL |
+| `POST` | `/api/analyze-qr` | Iteration 2 multipart QR-image analysis endpoint used by the Frontend |
 
-API documentation is available at `http://localhost:8000/docs` while the service is running.
+Interactive OpenAPI documentation is available at `/docs` while Backend is running.
 
-## Environment
+The Iteration 2 response contains these top-level fields:
 
-- Python 3.11.x
-- FastAPI and Uvicorn
-- Pydantic 1.10
-- OpenCV QRCodeDetector
-- pytest
-
-Create an isolated environment from the repository root and install both backend and Agent dependencies:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r backend/requirements-dev.txt
-cp backend/.env.example backend/.env
+```text
+success
+analysis_id
+payload
+image_context
+assessment
+tool_runs
+meta
 ```
 
-On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1` and copy the example with `Copy-Item backend/.env.example backend/.env`.
+The exact models are in `app/contracts/models_v2.py`. The Backend did not replace the Iteration 1 URL response: `/api/analyze-url` retains its original eight Agent result fields plus `success` and `analysis_id`; `/api/analyze-qr` returns the additive V2 shape.
 
-Start the integrated API from the repository root so both `backend/app` and the root-level `agent` package are importable:
+## QR request pipeline
 
-```bash
-PYTHONPATH=.:backend python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+### Upload validation and decode
+
+`POST /api/analyze-qr` accepts `image/png` and `image/jpeg`. It reads at most `MAX_UPLOAD_BYTES + 1` bytes so oversized requests are rejected without accepting an unbounded body into application memory. OpenCV returns the decoder's raw payload exactly; classification is a later step.
+
+### OCR context
+
+`app/services/image_context.py` runs:
+
+```text
+tesseract stdin stdout --psm 6
 ```
 
-For Windows PowerShell, set `$env:PYTHONPATH = ".;backend"` before running the same `python -m uvicorn` command.
+The current bound is five seconds and 4,096 returned characters. Results are factual observations only:
+
+- `success`: non-empty OCR text was extracted;
+- `empty`: Tesseract ran but produced no text;
+- `unavailable`: the binary was missing, timed out, returned an error, or could not run.
+
+The Backend does not decide whether OCR text matches the QR action. It passes the observation to the Agent. Install Tesseract on every host where context comparison is required.
+
+### Payload classification
+
+`app/services/payload_classifier.py` uses deterministic, side-effect-free parsing. It recognises:
+
+- HTTP(S) Web URLs;
+- WeChat/Alipay payment forms supported by the classifier;
+- WeChat contact-card URLs supported by the classifier;
+- the configured `demoapp` and `weixin` app schemes;
+- `WIFI:` configuration records;
+- plain text;
+- unsupported, malformed, vCard-like, or opaque values as `unknown` where applicable.
+
+Classification never browses a URL, launches an app, initiates payment, adds a contact, connects to Wi-Fi, or evaluates maliciousness.
+
+### Redaction
+
+Raw decoded content exists only in the internal request object passed to the Agent. The public response is intentionally narrower:
+
+- Web and app URLs omit credentials, query strings, and fragments.
+- Wi-Fi passwords are replaced with `<redacted>`; only password presence is exposed in details.
+- Payment and contact tokens are not returned.
+- Unknown raw payload content is replaced by a generic display value.
+
+### Cache, concurrency, and timeout behaviour
+
+Identical image bytes use a SHA-256 key in a per-process cache with 128 entries and a 300-second TTL. Only the decode result and OCR observation are cached, and an unavailable OCR observation is not cached. `meta.cache_scope` is therefore `tool_observation`, never a cached final Agent verdict.
+
+Agent calls use a dedicated `ThreadPoolExecutor` and an `asyncio.BoundedSemaphore`, both sized by `AGENT_MAX_CONCURRENCY`. `AGENT_TIMEOUT_SECONDS` includes waiting for capacity and executing the Agent. A timed-out synchronous call cannot be forcibly killed; its worker slot is released only when that call actually finishes. Provider-level timeouts must therefore remain shorter than the Backend total timeout.
+
+This state is process-local. Running multiple Uvicorn workers creates separate Agent instances, pools, semaphores, and caches. The documented Iteration 2 MVP deployment uses one Uvicorn process.
+
+## Agent adapter
+
+`app/agent/service.py` supports two modes:
+
+- `USE_MOCK_AGENT=true`: deterministic local responses for UI and API development;
+- `USE_MOCK_AGENT=false`: import `REAL_AGENT_CALLABLE`, normally `agent:analyze_url`.
+
+For real Iteration 2 requests, the adapter also discovers `analyze_payload` from the same imported module. The interface was extended additively; no second callable setting or new HTTP endpoint was introduced. Agent output is parsed into strict Pydantic models before it becomes a public response.
 
 ## Configuration
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `USE_MOCK_AGENT` | `false` in `.env.example` | Select Mock or Real Agent mode |
-| `AGENT_TIMEOUT_SECONDS` | `60` | Total budget for waiting for capacity and running the Agent |
-| `AGENT_MAX_CONCURRENCY` | `2` | Maximum simultaneous Agent calls per backend process |
+Copy the template from the repository root:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+The integrated Backend loads this one ignored file for both Backend and Agent settings.
+
+| Variable | Template default | Meaning |
+|---|---:|---|
+| `USE_MOCK_AGENT` | `false` | Select mock or real Agent adapter |
+| `REAL_AGENT_CALLABLE` | `agent:analyze_url` | Import path for the root Agent entry point |
+| `AGENT_TIMEOUT_SECONDS` | `60` | Total request-side Agent timeout |
+| `AGENT_MAX_CONCURRENCY` | `2` | Per-process simultaneous Agent calls |
 | `MAX_UPLOAD_BYTES` | `5242880` | Maximum QR image size |
-| `ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated allowed frontend origins |
-| `REAL_AGENT_CALLABLE` | `agent:analyze_url` | Root-level Agent callable in `package.module:function` format |
-| `DEEPSEEK_API_KEY` | empty | Enables DeepSeek orchestration when set through a local secret |
-| `GOOGLE_SAFE_BROWSING_API_KEY` | empty | Enables Google Safe Browsing reputation lookup |
-| `VIRUSTOTAL_API_KEY` | empty | Enables existing VirusTotal URL-report lookup |
-| `SANDBOX_BASE_URL` | empty | Enables the separately deployed Playwright sandbox |
+| `ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated browser origins allowed by CORS |
+| `DEEPSEEK_API_KEY` | empty | Enable DeepSeek orchestration when populated |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | empty | Enable Google Safe Browsing v5 lookup |
+| `VIRUSTOTAL_API_KEY` | empty | Enable existing VirusTotal URL-report lookup |
+| `SANDBOX_BASE_URL` | empty | Enable the external browser worker when populated |
+| `SANDBOX_SHARED_SECRET` | empty | Token shared only with the browser worker |
+| `AGENT_REQUIRE_SANDBOX` | `true` | Require completed browser evidence when the worker is configured |
 
-The full integration uses:
+Provider thresholds and timeouts are documented in [Agent configuration](../agent/README.md#configuration) and listed in `.env.example`. Empty keys mean that provider is not constructed; they do not enable a simulated live service.
 
-```dotenv
-USE_MOCK_AGENT=false
-REAL_AGENT_CALLABLE=agent:analyze_url
+## Development
+
+From the repository root:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements-dev.txt
+PYTHONPATH=.:backend python -m uvicorn app.main:app \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --reload
 ```
 
-The callable is exported by the root-level `agent` package and implements `analyze_url(url: str) -> dict`. It returns the frozen eight-field Agent result. QR validation and decoding remain backend responsibilities; the Agent receives only the normalized HTTP(S) URL.
+Example health and QR requests:
 
-Keep all provider keys in the ignored `backend/.env` file or deployment secrets. Do not copy real keys into `.env.example` or Git.
+```bash
+curl -sS http://127.0.0.1:8000/api/health | python -m json.tool
 
-OpenCV decoding runs in a worker thread so QR requests do not block the FastAPI event loop. Agent calls use a dedicated bounded thread pool. A timed-out synchronous Agent can continue running in its worker thread, so the slot remains occupied until that call finishes.
-
-`AGENT_TIMEOUT_SECONDS` covers both waiting for an Agent slot and executing the Agent. Every network, LLM, or other tool used by the real Agent must enforce its own shorter timeout. If tools run sequentially, their combined timeout budget plus Agent processing time must remain below the backend total timeout. The current deployment uses one backend process; additional Uvicorn workers would each have their own concurrency pool.
-
-## Request Examples
-
-Health check:
-
-```powershell
-Invoke-RestMethod -Method Get -Uri http://localhost:8000/api/health
+curl -sS --max-time 90 \
+  -X POST http://127.0.0.1:8000/api/analyze-qr \
+  -F "file=@data/qr_images/development/iteration2/WEB-001.png;type=image/png" \
+  | python -m json.tool
 ```
 
-Manual URL analysis:
+Legacy URL compatibility check:
 
-```powershell
-$body = @{ url = "https://www.monash.edu"; source = "manual_input" } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/analyze-url -ContentType "application/json" -Body $body
+```bash
+curl -sS --max-time 90 \
+  -X POST http://127.0.0.1:8000/api/analyze-url \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com/"}' \
+  | python -m json.tool
 ```
 
-QR image analysis:
+## Errors
 
-```powershell
-curl.exe -X POST http://localhost:8000/api/analyze-qr -F "file=@sample.png;type=image/png"
-```
-
-## Success Response
-
-```json
-{
-  "success": true,
-  "analysis_id": "a-example",
-  "input_url": "https://www.monash.edu",
-  "final_url": "https://www.monash.edu",
-  "binary_prediction": 0,
-  "risk_level": "low",
-  "risk_score": 8,
-  "summary": "No strong malicious indicators were detected.",
-  "evidence": [],
-  "recommendation": "The link appears low risk. Continue to use normal caution."
-}
-```
-
-`risk_level` is restricted to `low`, `medium`, `high`, or `unknown`. `risk_score` is an integer from 0 to 100. `binary_prediction` is `0`, `1`, or `null`.
-
-## Error Response
+Controlled failures use:
 
 ```json
 {
@@ -124,18 +187,20 @@ curl.exe -X POST http://localhost:8000/api/analyze-qr -F "file=@sample.png;type=
 }
 ```
 
-Implemented error codes: `INVALID_URL`, `UNSUPPORTED_FILE_TYPE`, `FILE_TOO_LARGE`, `QR_NOT_FOUND`, `AGENT_TIMEOUT`, `AGENT_INVALID_OUTPUT`, `AGENT_UNAVAILABLE`, and `INTERNAL_ERROR`.
+Implemented public codes are `INVALID_URL`, `UNSUPPORTED_FILE_TYPE`, `FILE_TOO_LARGE`, `QR_NOT_FOUND`, `AGENT_TIMEOUT`, `AGENT_INVALID_OUTPUT`, `AGENT_UNAVAILABLE`, and `INTERNAL_ERROR`. Provider exceptions and credentials are not returned to clients.
 
 ## Tests
 
-Run all backend unit and API tests:
-
-```powershell
-python -m pytest -q
+```bash
+PYTHONPATH=.:backend python -m pytest backend -q
 ```
 
-The tests cover BE-T01 to BE-T10, real QR image decoding, file size limits, schema boundaries, CORS, OpenAPI paths, Mock/Real Agent contracts, prevention of internal error leakage, QR thread offloading, Agent concurrency limits, and timeout behaviour while waiting for Agent capacity.
+The suite covers route and contract behaviour, real QR fixtures, classifier branches, OCR states, cache scope, redaction, mock/real adapter behaviour, CORS, Agent output validation, concurrency, and timeout handling. It uses controlled dependencies; it is not a live external-provider test.
 
-## Repository Rules
+## Limitations
 
-Course code must be hosted in the private Faculty of IT GitLab Enterprise repository using HTTPS authentication. Do not commit `.env`, API keys, tokens, virtual environments, caches, or generated logs. This backend does not configure an automated CI/CD pipeline because the unit instructions state that FIT GitLab CI/CD performance is heavily limited.
+- OpenCV may fail on damaged, low-resolution, obstructed, or unsupported QR images.
+- OCR quality depends on the local Tesseract binary and source image; an empty or unavailable result cannot support a context comparison.
+- The cache and concurrency controls are in memory and are not shared across processes or servers.
+- The API has no authentication, user accounts, persistent result store, distributed queue, or rate limiter in this MVP.
+- Production Backend container and full-stack Compose definitions are not present. See the [manual deployment guide](../docs/Sandbox_Setup_and_Server_Deployment.md).

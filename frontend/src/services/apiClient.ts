@@ -4,6 +4,8 @@ import type {
   ErrorResponse,
   HealthResponse,
 } from '../types/api';
+import type { AnalysisResponseV2, AnalysisViewModel } from '../types/analysis';
+import { normalizeAnalysisResponse } from './analysisAdapter';
 
 const DEFAULT_API_BASE_URL = 'http://localhost:8000';
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? DEFAULT_API_BASE_URL).replace(/\/$/, '');
@@ -57,19 +59,28 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
+function analyzeQrRequest<T>(file: File): Promise<T> {
+  const body = new FormData();
+  body.append('file', file);
+
+  return request<T>('/api/analyze-qr', {
+    method: 'POST',
+    body,
+  });
+}
+
 export const apiClient = {
   health(): Promise<HealthResponse> {
     return request<HealthResponse>('/api/health');
   },
 
   analyzeQr(file: File): Promise<AnalysisResult> {
-    const body = new FormData();
-    body.append('file', file);
+    return analyzeQrRequest<AnalysisResult>(file);
+  },
 
-    return request<AnalysisResult>('/api/analyze-qr', {
-      method: 'POST',
-      body,
-    });
+  async analyzeQrV2(file: File): Promise<AnalysisViewModel> {
+    const response = await analyzeQrRequest<AnalysisResponseV2>(file);
+    return normalizeAnalysisResponse(response);
   },
 };
 

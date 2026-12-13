@@ -1,0 +1,118 @@
+{
+  "execution_date": "2026-08-21",
+  "timezone": "Asia/Shanghai",
+  "source_baseline": "origin/main@8c48821",
+  "qa_execution_commit": "27b83ca02578b8e42405d3cce6a499ba04b178e7",
+  "environment": {
+    "docker_desktop_server": "24.0.6",
+    "docker_compose": "v2.23.0-desktop.1",
+    "sandbox_image": "qr-risk-agent-sandbox-worker:latest",
+    "sandbox_image_sha256": "2daa2ede80387a8915479ce8c2473fe6d840a164e79e8b90af22a45696222214",
+    "playwright": "1.60.0",
+    "tesseract": "5.5.3",
+    "backend": "http://127.0.0.1:8000",
+    "sandbox": "http://127.0.0.1:9000",
+    "external_provider_credentials_configured": false
+  },
+  "secret_validation": {
+    "worker_secret_length": 64,
+    "backend_secret_length": 64,
+    "secrets_match": true,
+    "secret_value_recorded": false
+  },
+  "container_security": {
+    "official_playwright_seccomp_profile": true,
+    "no_new_privileges": true,
+    "cap_drop": ["ALL"],
+    "cap_add": ["SYS_CHROOT"],
+    "privileged": false,
+    "read_only_root_filesystem": true,
+    "tmpfs": "/tmp:size=256m,mode=1777",
+    "pids_limit": 128,
+    "memory_bytes": 805306368,
+    "cpu_limit": 1,
+    "init": true,
+    "shared_memory_bytes": 1073741824,
+    "published_port": "127.0.0.1:9000:9000"
+  },
+  "checks": [
+    {
+      "id": "I2-SBX-001",
+      "input": "docker info and docker compose version",
+      "expected": "Docker Desktop exposes a Linux Server section and Compose is available",
+      "actual": "Docker Desktop Server 24.0.6 and Compose v2.23.0-desktop.1 available",
+      "status": "Pass"
+    },
+    {
+      "id": "I2-SBX-002",
+      "input": "docker compose build sandbox-worker",
+      "expected": "Pinned Playwright worker image builds successfully",
+      "actual": "Image built from Playwright v1.60.0-noble with SHA-256 2daa2ede80387a8915479ce8c2473fe6d840a164e79e8b90af22a45696222214",
+      "status": "Pass"
+    },
+    {
+      "id": "I2-SBX-003",
+      "input": "Official Playwright v1.60.0 seccomp JSON",
+      "expected": "Profile downloads and parses as valid JSON",
+      "actual": "12,997-byte profile parsed successfully",
+      "status": "Pass"
+    },
+    {
+      "id": "I2-SBX-004",
+      "input": "Hardened docker run configuration",
+      "expected": "Official seccomp, no-new-privileges, cap-drop ALL, SYS_CHROOT only, read-only root, resource limits and loopback port",
+      "actual": "All required HostConfig controls verified with docker inspect",
+      "status": "Pass"
+    },
+    {
+      "id": "I2-SBX-005",
+      "input": "GET http://127.0.0.1:9000/health",
+      "expected": "HTTP 200 with status ok and inspection_configured true",
+      "actual": {"status": "ok", "service": "sandbox-worker", "inspection_configured": true},
+      "status": "Pass"
+    },
+    {
+      "id": "I2-SBX-006",
+      "input": "Authenticated POST /inspect for https://example.com/",
+      "expected": "Real Chromium returns HTTP 200 and title Example Domain",
+      "actual": {"http_status": 200, "status": "ok", "title": "Example Domain", "final_url": "https://example.com/"},
+      "status": "Pass"
+    },
+    {
+      "id": "I2-SBX-007",
+      "input": "Standalone real Agent analysis of https://example.com/",
+      "expected": "inspect_page_in_sandbox is ok with sandbox_inspection_completed",
+      "actual": {"risk_level": "low", "tool_status": "ok", "evidence_code": "sandbox_inspection_completed"},
+      "status": "Pass"
+    },
+    {
+      "id": "I2-SBX-008",
+      "input": "POST /api/analyze-url for https://example.com/",
+      "expected": "Backend invokes real Agent and sandbox and returns HTTP 200 with sandbox evidence",
+      "actual": {"http_status": 200, "risk_level": "low", "evidence_code": "sandbox_inspection_completed"},
+      "status": "Pass"
+    },
+    {
+      "id": "I2-SBX-009",
+      "input": "WEB-001.png through POST /api/analyze-qr",
+      "expected": "HTTP 200 web_url Low and successful sandbox tool run",
+      "actual": {"http_status": 200, "payload_type": "web_url", "risk_level": "low", "inspect_page_in_sandbox": "success", "sandbox_evidence_count": 1},
+      "status": "Pass"
+    }
+  ],
+  "environment_events": [
+    {
+      "id": "I2-EVT-DOCKER-001",
+      "event": "Docker Desktop was stopped during the first attempt",
+      "resolution": "Started the installed Docker Desktop application and verified the Server section",
+      "status": "Closed"
+    },
+    {
+      "id": "I2-EVT-LOOPBACK-PROXY-001",
+      "event": "The managed proxy intercepted the Agent's first loopback sandbox request",
+      "resolution": "Set NO_PROXY=127.0.0.1,localhost in the ignored local Backend environment and reran the complete chain",
+      "status": "Closed"
+    }
+  ],
+  "overall_status": "Pass"
+}

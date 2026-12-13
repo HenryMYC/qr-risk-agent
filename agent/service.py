@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, replace
 from threading import Lock
+from time import perf_counter
 from typing import Mapping, Optional, Protocol, Sequence, Tuple
 
 from .deepseek import DeepSeekDecision, InspectableTool
@@ -23,6 +25,15 @@ from .tools import (
 
 _BASE_RISK_SCORE = 8
 _UNKNOWN_RISK_SCORE = 50
+
+
+@dataclass(frozen=True)
+class URLAnalysisTrace:
+    """Internal URL result plus executed-tool observations for V2 adaptation."""
+
+    result: dict
+    observations: Tuple[ToolObservation, ...]
+    available_tools: Tuple[str, ...]
 
 
 class Orchestrator(Protocol):
@@ -84,10 +95,17 @@ class URLRiskAgent:
     def analyze_url(self, url: str) -> dict:
         """Return the frozen eight-field backend result."""
 
+        return self.analyze_url_with_trace(url).result
+
+    def analyze_url_with_trace(self, url: str) -> URLAnalysisTrace:
+        """Return the legacy result and internal observations without changing it."""
+
+        available_tools = tuple(self._tools)
+
         try:
             context = URLContext.from_url(url)
         except (InvalidAgentInput, TypeError, ValueError):
-            return self._unknown_result(
+            result = self._unknown_result(
                 input_url=url if isinstance(url, str) else "",
                 final_url=None,
                 evidence=(
@@ -99,6 +117,7 @@ class URLRiskAgent:
                     ),
                 ),
             ).to_dict()
+            return URLAnalysisTrace(result, (), available_tools)
 
         if self._orchestrator is not None:
             try:
@@ -108,9 +127,10 @@ class URLRiskAgent:
                     max_tool_calls=self._max_tool_calls,
                     require_sandbox=self._require_sandbox,
                 )
-                return self._finalize_llm_decision(
+                result = self._finalize_llm_decision(
                     context, decision, observations
                 ).to_dict()
+                return URLAnalysisTrace(result, observations, available_tools)
             except Exception:
                 observations = self._run_fallback_tools(context)
                 observations += (
@@ -128,11 +148,12 @@ class URLRiskAgent:
                         ),
                     ),
                 )
-                return self._fallback_decide(context, observations).to_dict()
+                result = self._fallback_decide(context, observations).to_dict()
+                return URLAnalysisTrace(result, observations, available_tools)
 
-        return self._fallback_decide(
-            context, self._run_fallback_tools(context)
-        ).to_dict()
+        observations = self._run_fallback_tools(context)
+        result = self._fallback_decide(context, observations).to_dict()
+        return URLAnalysisTrace(result, observations, available_tools)
 
     def _run_fallback_tools(self, context: URLContext) -> Tuple[ToolObservation, ...]:
         observations = []
@@ -151,8 +172,13 @@ class URLRiskAgent:
     def _run_tool(
         name: str, tool: InspectableTool, context: URLContext
     ) -> ToolObservation:
+        started = perf_counter()
         try:
-            return tool.inspect(context)
+            observation = tool.inspect(context)
+            return replace(
+                observation,
+                duration_ms=max(0, round((perf_counter() - started) * 1000)),
+            )
         except TimeoutError:
             return ToolObservation(
                 name,
@@ -166,6 +192,7 @@ class URLRiskAgent:
                         "An approved evidence tool timed out.",
                     ),
                 ),
+                duration_ms=max(0, round((perf_counter() - started) * 1000)),
             )
         except Exception:
             return ToolObservation(
@@ -180,6 +207,7 @@ class URLRiskAgent:
                         "An approved evidence tool was unavailable.",
                     ),
                 ),
+                duration_ms=max(0, round((perf_counter() - started) * 1000)),
             )
 
     def _finalize_llm_decision(
@@ -475,9 +503,7 @@ _DEFAULT_AGENT_BUILD_FAILED = False
 _DEFAULT_AGENT_LOCK = Lock()
 
 
-def analyze_url(url: str) -> dict:
-    """Stable function used by the FastAPI ``AgentService`` adapter."""
-
+def _load_default_agent() -> Optional[URLRiskAgent]:
     global _DEFAULT_AGENT, _DEFAULT_AGENT_BUILD_FAILED
     if _DEFAULT_AGENT is None and not _DEFAULT_AGENT_BUILD_FAILED:
         with _DEFAULT_AGENT_LOCK:
@@ -488,8 +514,15 @@ def analyze_url(url: str) -> dict:
                     _DEFAULT_AGENT = build_agent_from_env()
                 except Exception:
                     _DEFAULT_AGENT_BUILD_FAILED = True
-    if _DEFAULT_AGENT is not None:
-        return _DEFAULT_AGENT.analyze_url(url)
+    return _DEFAULT_AGENT
+
+
+def analyze_url_with_trace(url: str) -> URLAnalysisTrace:
+    """Internal V2 adapter entry point that preserves the legacy result object."""
+
+    default_agent = _load_default_agent()
+    if default_agent is not None:
+        return default_agent.analyze_url_with_trace(url)
 
     try:
         context = URLContext.from_url(url)
@@ -507,8 +540,21 @@ def analyze_url(url: str) -> dict:
         description = (
             "The Agent did not receive a valid normalised HTTP or HTTPS URL."
         )
-    return URLRiskAgent._unknown_result(
+    result = URLRiskAgent._unknown_result(
         input_url=input_url,
         final_url=final_url,
         evidence=(EvidenceItem("agent", evidence_code, "unknown", description),),
     ).to_dict()
+    observation = ToolObservation(
+        source="agent_configuration",
+        status="error",
+        score_delta=0,
+        evidence=(EvidenceItem("agent", evidence_code, "unknown", description),),
+    )
+    return URLAnalysisTrace(result, (observation,), ())
+
+
+def analyze_url(url: str) -> dict:
+    """Stable function used by the FastAPI ``AgentService`` adapter."""
+
+    return analyze_url_with_trace(url).result

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from time import perf_counter
 from typing import Any, Dict, Mapping, Optional, Protocol, Sequence, Tuple
 
 from .models import EvidenceItem, RiskLevel
@@ -393,8 +394,13 @@ class DeepSeekOrchestrator:
             raise DeepSeekAgentError(f"Tool {name} must be called with an empty object")
         if name in cache:
             return cache[name]
+        started = perf_counter()
         try:
-            return tools[name].inspect(context)
+            observation = tools[name].inspect(context)
+            return replace(
+                observation,
+                duration_ms=max(0, round((perf_counter() - started) * 1000)),
+            )
         except TimeoutError:
             return ToolObservation(
                 source=name,
@@ -408,6 +414,7 @@ class DeepSeekOrchestrator:
                         "An approved evidence tool timed out.",
                     ),
                 ),
+                duration_ms=max(0, round((perf_counter() - started) * 1000)),
             )
         except Exception:
             return ToolObservation(
@@ -422,6 +429,7 @@ class DeepSeekOrchestrator:
                         "An approved evidence tool was unavailable.",
                     ),
                 ),
+                duration_ms=max(0, round((perf_counter() - started) * 1000)),
             )
 
     @staticmethod

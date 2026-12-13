@@ -1,102 +1,151 @@
 # Frontend
 
-The Iteration 1 frontend is a React + TypeScript application built with Vite.
-It provides a QR image upload and risk analysis workflow. Manual URL entry is
-intentionally not part of the current frontend scope.
+The Frontend is a React single-page application for uploading one QR image and presenting the Backend's Iteration 2 assessment. It does not decode QR codes, run OCR, calculate risk, call DeepSeek, or contact security providers directly.
 
-## Baseline
-
-- Node.js 20.19+ (or a current supported Node.js release)
-- npm only
-- Development port: 5173
-- Backend URL: configured with `VITE_API_BASE_URL`
-
-## Local setup
-
-From this directory:
-
-```bash
-npm install
-cp .env.example .env
-npm run dev
-```
-
-Open `http://localhost:5173` in a browser. The `.env` file is local only and
-must not be committed.
-
-## Environment
-
-```dotenv
-VITE_API_BASE_URL=http://localhost:8000
-```
-
-The frontend calls the FastAPI backend only. It does not call the Agent or any
-third-party model directly, and it must not contain API keys.
-
-## Commands
-
-```bash
-npm run dev       # Start the Vite development server
-npm run build     # Type-check and create a production build
-npm run test      # Run frontend tests
-npm run test:watch # Run tests in watch mode
-npm run preview   # Preview the production build locally
-```
-
-Frontend test specifications are in `testing/Frontend_Test_Cases.md`. Tests are
-next to the relevant source modules in `src/`, with shared setup in
-`src/test/setup.ts`. The current automated suite covers QR-only input
-validation, Mock response shape, the multipart QR API contract, result mapping,
-Unknown handling, user-facing errors, Retry preservation, and long-value
-layout guards.
-
-Run the complete suite with:
-
-```bash
-npm test
-```
-
-The latest test count is recorded in `testing/Frontend_Test_Cases.md`.
-Narrow-viewport visual evidence is recorded separately from the unit test
-suite.
-
-## API client foundation
-
-The shared client currently targets the frozen endpoints:
-
-- `GET /api/health`
-- `POST /api/analyze-qr`
-
-The QR upload request uses the multipart field `file`. Success and error
-types are defined in `src/types/api.ts`; the client maps `error.retryable` to
-an `ApiClientError` for the UI layer to handle. The response still contains
-`input_url` and `final_url` because these fields describe the URL decoded from
-the uploaded QR image.
-
-## Local FastAPI integration
-
-The backend implementation is available in `../backend`. From the repository
-root, install its development dependencies with Python 3.11 and start Mock
-Agent mode without creating a real `.env` file:
-
-```bash
-cd backend
-python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.txt
-USE_MOCK_AGENT=true ALLOWED_ORIGINS=http://localhost:5173 \
-  .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-In another terminal, start the frontend with `npm run dev`. The default
-`VITE_API_BASE_URL` is `http://localhost:8000`; a local `frontend/.env` may
-override it, but must not be committed.
-
-The integration path is:
+## Architecture and technology choices
 
 ```text
-QR image upload -> POST /api/analyze-qr (multipart field: file)
--> QR decode -> Mock/Real Agent -> typed result or typed error
+App
+  -> AnalysisInput
+       -> local MIME/size validation
+       -> apiClient POST /api/analyze-qr
+  -> analysisAdapter
+       -> snake_case API response to typed camelCase view model
+  -> AnalysisResultV2
+       -> risk summary and score
+       -> payload-specific details
+       -> context mismatch warning
+       -> evidence and recommendation
 ```
 
-The browser smoke check used `data/qr_images/demo/QR_DEMO_001.png` for a
-successful Unknown result and `QR_DEMO_005.png` for a `QR_NOT_FOUND` error.
+- **React 18** provides the component and state model.
+- **TypeScript** models all seven V2 payload variants as discriminated unions, making payload-specific rendering explicit.
+- **Vite** supplies the development server and static production build.
+- **Vitest, Testing Library, and jsdom** cover rendering, interaction, adapters, validation, and API-client behaviour.
+- **Lucide React** supplies interface icons.
+
+There is no global state library or client-side router because the MVP is one upload-and-result workflow. The production output is static files in `frontend/dist`; this repository does not include a production Node server.
+
+## User flow
+
+1. The user selects a PNG, JPG, or JPEG image.
+2. `inputValidation.ts` checks its browser-reported MIME type and the 5 MiB UI limit.
+3. `apiClient.ts` sends it as multipart form field `file` to `POST /api/analyze-qr`.
+4. `analysisAdapter.ts` converts the strict V2 response into the display model.
+5. `AnalysisResultV2.tsx` renders risk, redacted decoded content, evidence, optional context mismatch, and recommendation.
+
+Client-side validation improves feedback but is not a security boundary; Backend repeats MIME and size validation. The UI deliberately has no button that opens a URL, starts payment, launches an app, adds a contact, or connects to Wi-Fi.
+
+## Source layout
+
+```text
+frontend/
+|-- src/
+|   |-- components/
+|   |   |-- AnalysisInput.tsx       # File selection, submission state, retry UI
+|   |   |-- AnalysisResultV2.tsx    # Iteration 2 result and evidence
+|   |   |-- PayloadDetails.tsx      # Seven payload-specific public views
+|   |   |-- ContextWarning.tsx      # Mismatch or unavailable-context message
+|   |   |-- AnalysisError.tsx       # Controlled API error presentation
+|   |   `-- AnalysisResultCard.tsx  # Legacy Iteration 1 result compatibility
+|   |-- services/
+|   |   |-- apiClient.ts            # Fetch wrapper and multipart API calls
+|   |   |-- analysisAdapter.ts      # API-to-view-model mapping
+|   |   |-- inputValidation.ts      # Local file checks
+|   |   `-- errorPresentation.ts    # Public error-code messages
+|   |-- types/                      # Legacy and Iteration 2 TypeScript contracts
+|   |-- mocks/                      # Test fixtures only
+|   |-- App.tsx
+|   `-- styles.css
+|-- .env.example
+|-- package.json
+`-- vite.config.ts
+```
+
+Files ending in `.test.ts` or `.test.tsx` live beside the code they cover.
+
+## API contract usage
+
+The default application calls only:
+
+```text
+POST /api/analyze-qr
+```
+
+The client also exposes `health()` and the legacy `analyzeQr()` mapping for compatibility and tests, but `App.tsx` uses `analyzeQrV2()`.
+
+The display layer supports:
+
+- `web_url`
+- `payment`
+- `wechat_contact_card`
+- `app_deep_link`
+- `plain_text`
+- `wifi`
+- `unknown`
+
+It renders Backend-provided redacted fields. For example, Wi-Fi displays whether a password exists but never receives or displays the password value.
+
+`analysisAdapter.ts` marks a result as a context mismatch when either `context_assessment.status` is `mismatch` or evidence contains `context_payload_mismatch`. This is display normalization only; the Frontend does not infer the claim, compare it with the payload, or change the score.
+
+## Configuration
+
+Create the ignored local file:
+
+```bash
+cp frontend/.env.example frontend/.env
+```
+
+Only one Frontend variable is currently used:
+
+| Variable | Default fallback | Meaning |
+|---|---|---|
+| `VITE_API_BASE_URL` | `http://localhost:8000` | Backend origin prepended to `/api/...` |
+
+Vite injects this value at build time. Restart the development server after changing `.env`; rebuild production assets after changing the production API origin.
+
+For local development, the Frontend origin must appear in Backend's `ALLOWED_ORIGINS`. `localhost` and `127.0.0.1` are different origins.
+
+For the documented same-origin Nginx deployment, build with an empty base URL:
+
+```bash
+VITE_API_BASE_URL= npm --prefix frontend run build
+```
+
+This produces requests such as `/api/analyze-qr`, which Nginx proxies to Backend.
+
+## Development
+
+From the repository root:
+
+```bash
+npm ci --prefix frontend
+npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
+```
+
+Open `http://127.0.0.1:5173` and keep Backend running at the configured API base URL.
+
+Other commands:
+
+```bash
+npm --prefix frontend test
+npm --prefix frontend run test:watch
+npm --prefix frontend run build
+npm --prefix frontend run preview
+```
+
+`build` runs the TypeScript project build before Vite emits static assets. `preview` serves the built files for local inspection; it is not the documented production server.
+
+## Error handling
+
+`apiClient.ts` converts network failures, non-success HTTP responses, and structured Backend failures into `ApiClientError`. `errorPresentation.ts` maps the agreed public error codes to user-facing text. Retry is offered for analysis failures, and duplicate submissions are blocked while one request is in flight.
+
+The client expects JSON for both success and error responses. If an intermediary returns HTML or another unexpected response, the UI falls back to a generic controlled error.
+
+## Limitations
+
+- The UI analyses one uploaded image at a time; it has no batch queue or history.
+- The 5 MiB display message is fixed to match the current Backend default. If `MAX_UPLOAD_BYTES` changes, the Frontend limit must be updated separately.
+- There is no authentication, localization, telemetry, offline mode, or persistent client state.
+- Frontend tests mock the network. They do not prove that Backend, Agent, provider APIs, OCR, or the sandbox are available.
+- Hosting and TLS are outside the Frontend package. See the repository [deployment guide](../docs/Sandbox_Setup_and_Server_Deployment.md).

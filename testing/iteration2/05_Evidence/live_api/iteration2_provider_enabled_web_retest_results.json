@@ -1,0 +1,148 @@
+{
+  "execution_date": "2026-08-21",
+  "timezone": "Asia/Shanghai",
+  "source_baseline": "origin/main@8c48821",
+  "qa_branch": "test/i2-integration",
+  "agent_mode": "real",
+  "provider_configuration": {
+    "deepseek": "configured",
+    "google_safe_browsing": "configured",
+    "virustotal": "configured",
+    "secrets_recorded": false
+  },
+  "sandbox": {
+    "required": true,
+    "base_url": "http://127.0.0.1:9000",
+    "hardened_local_worker": true
+  },
+  "summary": {
+    "retested_cases": 11,
+    "matched_expected_risk": 11,
+    "remaining_mismatches": 0,
+    "closed_defects": [
+      "I2-BUG-WEB-001",
+      "I2-BUG-SEC-001"
+    ]
+  },
+  "results": [
+    {
+      "case_id": "WEB-MAL-001",
+      "expected_risk_level": "high",
+      "actual_risk_level": "high",
+      "actual_risk_score": 85,
+      "status": "pass",
+      "evidence_codes": ["unencrypted_scheme", "reputation_no_match", "confirmed_malicious", "sandbox_inspection_completed"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "success", "context": "success"},
+      "duration_ms": 24298
+    },
+    {
+      "case_id": "WEB-MAL-002",
+      "expected_risk_level": "high",
+      "actual_risk_level": "high",
+      "actual_risk_score": 85,
+      "status": "pass",
+      "evidence_codes": ["ip_address_host", "nonstandard_port", "unencrypted_scheme", "reputation_no_match", "confirmed_malicious", "tool_unavailable"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "unavailable", "context": "success"},
+      "duration_ms": 6615
+    },
+    {
+      "case_id": "WEB-MAL-003",
+      "expected_risk_level": "high",
+      "actual_risk_level": "high",
+      "actual_risk_score": 85,
+      "status": "pass",
+      "evidence_codes": ["unencrypted_scheme", "reputation_no_match", "confirmed_malicious"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "skipped", "context": "success"},
+      "duration_ms": 4904
+    },
+    {
+      "case_id": "WEB-MAL-004",
+      "expected_risk_level": "high",
+      "actual_risk_level": "high",
+      "actual_risk_score": 85,
+      "status": "pass",
+      "evidence_codes": ["confirmed_malicious", "confirmed_malicious"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "skipped", "context": "success"},
+      "duration_ms": 4929
+    },
+    {
+      "case_id": "WEB-MAL-005",
+      "expected_risk_level": "high",
+      "actual_risk_level": "high",
+      "actual_risk_score": 85,
+      "status": "pass",
+      "evidence_codes": ["unencrypted_scheme", "reputation_no_match", "confirmed_malicious", "tool_unavailable"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "unavailable", "context": "success"},
+      "duration_ms": 6303
+    },
+    {
+      "case_id": "WEB-M01",
+      "expected_risk_level": "unknown",
+      "actual_risk_level": "unknown",
+      "actual_risk_score": 50,
+      "status": "pass",
+      "evidence_codes": ["sensitive_term_in_path", "reputation_no_match", "virustotal_no_report", "tool_unavailable"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "unavailable", "context": "success"},
+      "duration_ms": 5920
+    },
+    {
+      "case_id": "WEB-M01-ROT",
+      "expected_risk_level": "unknown",
+      "actual_risk_level": "unknown",
+      "actual_risk_score": 50,
+      "status": "pass",
+      "evidence_codes": ["sensitive_term_in_path", "reputation_no_match", "virustotal_no_report", "tool_unavailable"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "unavailable", "context": "success"},
+      "duration_ms": 5272
+    },
+    {
+      "case_id": "WEB-M02",
+      "expected_risk_level": "unknown",
+      "actual_risk_level": "unknown",
+      "actual_risk_score": 50,
+      "status": "pass",
+      "evidence_codes": ["reputation_no_match", "virustotal_no_report", "tool_unavailable"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "unavailable", "context": "success"},
+      "duration_ms": 4064
+    },
+    {
+      "case_id": "WEB-M02-PERSP",
+      "expected_risk_level": "unknown",
+      "actual_risk_level": "unknown",
+      "actual_risk_score": 50,
+      "status": "pass",
+      "evidence_codes": ["reputation_no_match", "virustotal_no_report", "tool_unavailable"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "unavailable", "context": "success"},
+      "duration_ms": 4454
+    },
+    {
+      "case_id": "WEB-M02-LOWRES",
+      "expected_risk_level": "unknown",
+      "actual_risk_level": "unknown",
+      "actual_risk_score": 50,
+      "status": "pass",
+      "evidence_codes": ["reputation_no_match", "virustotal_no_report", "tool_unavailable"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "unavailable", "context": "success"},
+      "duration_ms": 5351
+    },
+    {
+      "case_id": "APP-B01",
+      "expected_risk_level": "unknown",
+      "actual_risk_level": "unknown",
+      "actual_risk_score": 50,
+      "status": "pass",
+      "evidence_codes": ["reputation_no_match", "virustotal_no_report", "tool_unavailable"],
+      "tool_status": {"structure": "success", "safe_browsing": "success", "virustotal": "success", "sandbox": "unavailable", "context": "success"},
+      "duration_ms": 7091
+    }
+  ],
+  "security_observation": {
+    "id": "I2-BUG-SEC-001",
+    "severity": "S2 High",
+    "status": "closed",
+    "summary": "Root INFO logging records the Google Safe Browsing API key because the provider sends it as a URL query parameter.",
+    "containment": "The exposed test key was rotated and the tracked example file was scrubbed.",
+    "fix": "Commit d65ad14 suppresses httpx and httpcore INFO request logs in the product logging configuration.",
+    "retest": "The 179-test Python suite passed. A provider-enabled WEB-MAL-001 request returned HTTP 200 and High/85; captured Backend output contained only the application analysis record and Uvicorn access record, with no provider request URL, key parameter or credential."
+  }
+}

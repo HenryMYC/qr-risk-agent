@@ -1,0 +1,163 @@
+{
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "failed_test_ids": []
+  },
+  "checks": [
+    {
+      "test_id": "LIVE-CON-HEALTH",
+      "expected": "HTTP 200 and agent_mode=real",
+      "actual": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "agent_mode": "real"
+        }
+      },
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-OPENAPI",
+      "expected": "OpenAPI exposes POST /api/analyze-qr",
+      "actual": [
+        "/api/analyze-qr",
+        "/api/analyze-url",
+        "/api/health"
+      ],
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-CACHE",
+      "expected": "First miss, second observation hit, different analysis UUIDs",
+      "actual": {
+        "first_cache_hit": false,
+        "second_cache_hit": true,
+        "first_analysis_id": "e9bde743-a37a-441e-bc9d-464c090ef341",
+        "second_analysis_id": "88ab9999-706f-4f0b-8941-de6e89ab5434",
+        "cache_scope": "tool_observation"
+      },
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-TYPE",
+      "expected": "HTTP 415 UNSUPPORTED_FILE_TYPE",
+      "actual": {
+        "status": 415,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "UNSUPPORTED_FILE_TYPE",
+            "message": "Only PNG and JPEG images are supported.",
+            "retryable": false
+          }
+        }
+      },
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-SIZE",
+      "expected": "HTTP 413 FILE_TOO_LARGE",
+      "actual": {
+        "status": 413,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "FILE_TOO_LARGE",
+            "message": "The uploaded image exceeds the allowed size.",
+            "retryable": false
+          }
+        }
+      },
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-NO-QR",
+      "expected": "HTTP 422 QR_NOT_FOUND",
+      "actual": {
+        "status": 422,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "QR_NOT_FOUND",
+            "message": "No readable QR code was found in the image.",
+            "retryable": false
+          }
+        }
+      },
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-UNKNOWN",
+      "expected": "HTTP 200 payload_type=unknown",
+      "actual": {
+        "status": 200,
+        "payload_type": "unknown"
+      },
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-CORS-ALLOW",
+      "expected": "Allowed local origin returned",
+      "actual": "http://127.0.0.1:5173",
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-CORS-DENY",
+      "expected": "Unlisted origin not allowed",
+      "actual": {
+        "status": 400,
+        "allow_origin": null
+      },
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-LEGACY",
+      "expected": "HTTP 200 with fixed legacy fields",
+      "actual": {
+        "status": 200,
+        "fields": [
+          "analysis_id",
+          "binary_prediction",
+          "evidence",
+          "final_url",
+          "input_url",
+          "recommendation",
+          "risk_level",
+          "risk_score",
+          "success",
+          "summary"
+        ]
+      },
+      "passed": true,
+      "details": null
+    },
+    {
+      "test_id": "LIVE-CON-INVALID-URL",
+      "expected": "HTTP 422 INVALID_URL",
+      "actual": {
+        "status": 422,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "INVALID_URL",
+            "message": "A valid http or https URL is required.",
+            "retryable": false
+          }
+        }
+      },
+      "passed": true,
+      "details": null
+    }
+  ]
+}

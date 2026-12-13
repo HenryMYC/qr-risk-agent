@@ -24,7 +24,7 @@ def make_plain_png() -> bytes:
     return output.getvalue()
 
 
-def test_be_t05_valid_qr_returns_exact_encoded_url(client: TestClient) -> None:
+def test_be_t05_valid_qr_returns_v2_payload_view(client: TestClient) -> None:
     expected_url = "https://www.monash.edu/study"
 
     response = client.post(
@@ -33,7 +33,12 @@ def test_be_t05_valid_qr_returns_exact_encoded_url(client: TestClient) -> None:
     )
 
     assert response.status_code == 200
-    assert response.json()["input_url"] == expected_url
+    payload = response.json()
+    assert payload["success"] is True
+    assert payload["payload"]["payload_type"] == "web_url"
+    assert payload["payload"]["display_content"] == expected_url
+    assert payload["assessment"]["context_assessment"]["status"] == "not_assessed"
+    assert payload["meta"]["cache_scope"] == "none"
 
 
 def test_be_t06_image_without_qr_returns_qr_not_found(client: TestClient) -> None:
@@ -73,10 +78,13 @@ def test_oversized_file_returns_413(settings: Settings) -> None:
     assert_error(response, 413, "FILE_TOO_LARGE", False)
 
 
-def test_qr_containing_non_http_url_returns_invalid_url(client: TestClient) -> None:
+def test_qr_containing_non_http_url_returns_unknown_success(client: TestClient) -> None:
     response = client.post(
         "/api/analyze-qr",
         files={"file": ("ftp.png", make_qr_png("ftp://example.com"), "image/png")},
     )
 
-    assert_error(response, 422, "INVALID_URL", False)
+    assert response.status_code == 200
+    assert response.json()["success"] is True
+    assert response.json()["payload"]["payload_type"] == "unknown"
+    assert response.json()["assessment"]["risk_level"] == "unknown"

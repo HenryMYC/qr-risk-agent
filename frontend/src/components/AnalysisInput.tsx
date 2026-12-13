@@ -4,18 +4,19 @@ import { apiClient } from '../services/apiClient';
 import { toErrorDetail } from '../services/errorPresentation';
 import { validateQrFile } from '../services/inputValidation';
 import type { AnalysisResult, ErrorDetail } from '../types/api';
+import type { AnalysisViewModel } from '../types/analysis';
 import { AnalysisError } from './AnalysisError';
 
 type SubmissionState = 'idle' | 'loading' | 'success' | 'error';
 
 export interface AnalysisClient {
-  analyzeQr(file: File): Promise<AnalysisResult>;
+  analyzeQr(file: File): Promise<AnalysisResult | AnalysisViewModel>;
 }
 
 interface AnalysisInputProps {
   client?: AnalysisClient;
   onAnalysisAttempt?: () => void;
-  onSuccess?: (result: AnalysisResult) => void;
+  onSuccess?: (result: AnalysisResult | AnalysisViewModel) => void;
   onError?: (error: unknown) => void;
 }
 

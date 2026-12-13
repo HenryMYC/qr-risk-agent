@@ -14,6 +14,17 @@ class AppError(Exception):
         self.retryable = retryable
 
 
+class DecodeError(AppError):
+    """Controlled failure raised when an image has no readable QR payload."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            code="QR_NOT_FOUND",
+            message="No readable QR code was found in the image.",
+            status_code=422,
+        )
+
+
 def invalid_url() -> AppError:
     return AppError(
         code="INVALID_URL",
@@ -38,12 +49,8 @@ def file_too_large() -> AppError:
     )
 
 
-def qr_not_found() -> AppError:
-    return AppError(
-        code="QR_NOT_FOUND",
-        message="No readable QR code was found in the image.",
-        status_code=422,
-    )
+def qr_not_found() -> DecodeError:
+    return DecodeError()
 
 
 def agent_timeout() -> AppError:
@@ -80,4 +87,3 @@ def internal_error() -> AppError:
         status_code=500,
         retryable=True,
     )
-

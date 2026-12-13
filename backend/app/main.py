@@ -13,12 +13,20 @@ from app.api.routes import router
 from app.config import Settings
 from app.exceptions import AppError, internal_error, invalid_url, unsupported_file_type
 from app.schemas import ErrorDetail, ErrorResponse
+from app.services.cache import TTLCache
 
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s %(message)s",
 )
+
+# httpx includes the complete request URL in its INFO access log. Some provider
+# APIs authenticate with query parameters, so inheriting the root INFO level can
+# expose credentials. Keep transport diagnostics at WARNING without reducing
+# application-level observability.
+for transport_logger_name in ("httpx", "httpcore"):
+    logging.getLogger(transport_logger_name).setLevel(logging.WARNING)
 
 
 def _error_response(error: AppError) -> JSONResponse:
@@ -52,6 +60,7 @@ def create_app(
     application.state.agent_service = resolved_service
     application.state.agent_executor = agent_executor
     application.state.agent_limiter = None
+    application.state.observation_cache = TTLCache(max_entries=128, ttl_seconds=300)
 
     application.add_middleware(
         CORSMiddleware,

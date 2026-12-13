@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient, ApiClientError } from './apiClient';
 import { mockResponses } from '../mocks/apiResponses';
+import { analysisV2Mocks } from '../mocks/analysisV2Responses';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -40,5 +41,21 @@ describe('API client contract foundation', () => {
       },
       status: 504,
     });
+  });
+
+  it('I2-FE-T11: sends the frozen multipart field and returns a normalized V2 result', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(analysisV2Mocks.wifi));
+    vi.stubGlobal('fetch', fetchMock);
+    const file = new File(['fake qr image'], 'wifi.png', { type: 'image/png' });
+
+    const result = await apiClient.analyzeQrV2(file);
+
+    expect(result.payload).toMatchObject({
+      type: 'wifi',
+      details: { ssid: 'DemoConference', passwordPresent: true },
+    });
+    expect(result.assessment.riskScore).toBeNull();
+    const requestInit = fetchMock.mock.calls[0][1] as RequestInit;
+    expect((requestInit.body as FormData).get('file')).toBe(file);
   });
 });

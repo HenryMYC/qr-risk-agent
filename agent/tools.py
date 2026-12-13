@@ -150,6 +150,15 @@ class ToolObservation:
     evidence: Tuple[EvidenceItem, ...]
     verdict: Optional[ReputationVerdict] = None
     details: Mapping[str, Any] = field(default_factory=dict)
+    duration_ms: int = 0
+
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.duration_ms, bool)
+            or not isinstance(self.duration_ms, int)
+            or self.duration_ms < 0
+        ):
+            raise ValueError("Tool observation duration must be a non-negative integer")
 
     def to_model_payload(self) -> Mapping[str, Any]:
         """Return facts for orchestration without exposing fallback scoring weights."""

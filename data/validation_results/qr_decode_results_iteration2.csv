@@ -1,0 +1,120 @@
+case_id,image_path,expected,actual
+APP-001,data/qr_images/development/iteration2/APP-001.png,demoapp://product/123,demoapp://product/123
+APP-001-BLUR,data/qr_images/development/iteration2/APP-001-BLUR.png,demoapp://product/123,
+APP-M01,data/qr_images/development/iteration2/APP-M01.png,demoapp://profile/123,demoapp://profile/123
+APP-M01-EMBED,data/qr_images/development/iteration2/APP-M01-EMBED.png,demoapp://profile/123,demoapp://profile/123
+APP-M01-ROT,data/qr_images/development/iteration2/APP-M01-ROT.png,demoapp://profile/123,demoapp://profile/123
+APP-M01-LOWRES,data/qr_images/development/iteration2/APP-M01-LOWRES.png,demoapp://profile/123,demoapp://profile/123
+APP-M02,data/qr_images/development/iteration2/APP-M02.png,demoapp://transfer/123,demoapp://transfer/123
+APP-M02-EMBED,data/qr_images/development/iteration2/APP-M02-EMBED.png,demoapp://transfer/123,demoapp://transfer/123
+APP-M02-LOWRES,data/qr_images/development/iteration2/APP-M02-LOWRES.png,demoapp://transfer/123,demoapp://transfer/123
+NEG-001,data/qr_images/development/iteration2/NEG-001.png,,
+NEG-002,data/qr_images/development/iteration2/NEG-002.png,,
+PAY-001,data/qr_images/development/iteration2/PAY-001.png,wxp://f2f0XXXXX_test_only,wxp://f2f0XXXXX_test_only
+PAY-001-BLUR,data/qr_images/development/iteration2/PAY-001-BLUR.png,wxp://f2f0XXXXX_test_only,
+PAY-M01,data/qr_images/development/iteration2/PAY-M01.png,wxp://f2f0ENROLMENT_DEMO_2026,wxp://f2f0ENROLMENT_DEMO_2026
+PAY-M01-EMBED,data/qr_images/development/iteration2/PAY-M01-EMBED.png,wxp://f2f0ENROLMENT_DEMO_2026,wxp://f2f0ENROLMENT_DEMO_2026
+PAY-M01-ROT,data/qr_images/development/iteration2/PAY-M01-ROT.png,wxp://f2f0ENROLMENT_DEMO_2026,wxp://f2f0ENROLMENT_DEMO_2026
+PAY-M02,data/qr_images/development/iteration2/PAY-M02.png,wxp://f2f0FREEGIFT_DEMO_2026,wxp://f2f0FREEGIFT_DEMO_2026
+PAY-M02-EMBED,data/qr_images/development/iteration2/PAY-M02-EMBED.png,wxp://f2f0FREEGIFT_DEMO_2026,wxp://f2f0FREEGIFT_DEMO_2026
+PAY-M02-PERSP,data/qr_images/development/iteration2/PAY-M02-PERSP.png,wxp://f2f0FREEGIFT_DEMO_2026,wxp://f2f0FREEGIFT_DEMO_2026
+TXT-001,data/qr_images/development/iteration2/TXT-001.png,FIT5238 Workshop - Room H7,FIT5238 Workshop - Room H7
+TXT-001-BLUR,data/qr_images/development/iteration2/TXT-001-BLUR.png,FIT5238 Workshop - Room H7,
+TXT-001-MBLUR,data/qr_images/development/iteration2/TXT-001-MBLUR.png,FIT5238 Workshop - Room H7,FIT5238 Workshop - Room H7
+TXT-M01,data/qr_images/development/iteration2/TXT-M01.png,Your account has been locked. Contact support immediately.,Your account has been locked. Contact support immediately.
+TXT-M01-ROT,data/qr_images/development/iteration2/TXT-M01-ROT.png,Your account has been locked. Contact support immediately.,Your account has been locked. Contact support immediately.
+TXT-M01-LOWRES,data/qr_images/development/iteration2/TXT-M01-LOWRES.png,Your account has been locked. Contact support immediately.,Your account has been locked. Contact support immediately.
+TXT-M02,data/qr_images/development/iteration2/TXT-M02.png,Send $500 to unlock your account.,Send $500 to unlock your account.
+TXT-M02-LOWRES,data/qr_images/development/iteration2/TXT-M02-LOWRES.png,Send $500 to unlock your account.,Send $500 to unlock your account.
+UNK-001,data/qr_images/development/iteration2/UNK-001.png,RISKTEST|A83F19|XZ02|8893,RISKTEST|A83F19|XZ02|8893
+UNK-001-BLUR,data/qr_images/development/iteration2/UNK-001-BLUR.png,RISKTEST|A83F19|XZ02|8893,
+UNK-M01,data/qr_images/development/iteration2/UNK-M01.png,custom-opaque://X81729,custom-opaque://X81729
+UNK-M01-EMBED,data/qr_images/development/iteration2/UNK-M01-EMBED.png,custom-opaque://X81729,custom-opaque://X81729
+UNK-M01-ROT,data/qr_images/development/iteration2/UNK-M01-ROT.png,custom-opaque://X81729,custom-opaque://X81729
+UNK-M02,data/qr_images/development/iteration2/UNK-M02.png,randompay-v9://9283CASH,randompay-v9://9283CASH
+UNK-M02-EMBED,data/qr_images/development/iteration2/UNK-M02-EMBED.png,randompay-v9://9283CASH,randompay-v9://9283CASH
+UNK-M02-PERSP,data/qr_images/development/iteration2/UNK-M02-PERSP.png,randompay-v9://9283CASH,randompay-v9://9283CASH
+UNK-M02-LOWRES,data/qr_images/development/iteration2/UNK-M02-LOWRES.png,randompay-v9://9283CASH,randompay-v9://9283CASH
+WC-001,data/qr_images/development/iteration2/WC-001.png,https://u.wechat.com/FIT5238TESTCONTACT001,https://u.wechat.com/FIT5238TESTCONTACT001
+WC-001-BLUR,data/qr_images/development/iteration2/WC-001-BLUR.png,https://u.wechat.com/FIT5238TESTCONTACT001,
+WC-M01,data/qr_images/development/iteration2/WC-M01.png,https://u.wechat.com/FIT5238TESTCONTACT002,https://u.wechat.com/FIT5238TESTCONTACT002
+WC-M01-EMBED,data/qr_images/development/iteration2/WC-M01-EMBED.png,https://u.wechat.com/FIT5238TESTCONTACT002,https://u.wechat.com/FIT5238TESTCONTACT002
+WC-M01-ROT,data/qr_images/development/iteration2/WC-M01-ROT.png,https://u.wechat.com/FIT5238TESTCONTACT002,https://u.wechat.com/FIT5238TESTCONTACT002
+WC-M02,data/qr_images/development/iteration2/WC-M02.png,https://u.wechat.com/FIT5238TESTCONTACT003,https://u.wechat.com/FIT5238TESTCONTACT003
+WC-M02-EMBED,data/qr_images/development/iteration2/WC-M02-EMBED.png,https://u.wechat.com/FIT5238TESTCONTACT003,https://u.wechat.com/FIT5238TESTCONTACT003
+WEB-001,data/qr_images/development/iteration2/WEB-001.png,https://www.monash.edu/,https://www.monash.edu/
+WEB-001-BLUR,data/qr_images/development/iteration2/WEB-001-BLUR.png,https://www.monash.edu/,
+WEB-M01,data/qr_images/development/iteration2/WEB-M01.png,https://monash-portal.example.test/login,https://monash-portal.example.test/login
+WEB-M01-EMBED,data/qr_images/development/iteration2/WEB-M01-EMBED.png,https://monash-portal.example.test/login,https://monash-portal.example.test/login
+WEB-M01-ROT,data/qr_images/development/iteration2/WEB-M01-ROT.png,https://monash-portal.example.test/login,https://monash-portal.example.test/login
+WEB-M02,data/qr_images/development/iteration2/WEB-M02.png,https://info.example.test/start,https://info.example.test/start
+WEB-M02-EMBED,data/qr_images/development/iteration2/WEB-M02-EMBED.png,https://info.example.test/start,https://info.example.test/start
+WEB-M02-PERSP,data/qr_images/development/iteration2/WEB-M02-PERSP.png,https://info.example.test/start,https://info.example.test/start
+WEB-M02-LOWRES,data/qr_images/development/iteration2/WEB-M02-LOWRES.png,https://info.example.test/start,https://info.example.test/start
+WEB-MAL-001,data/qr_images/development/iteration2/WEB-MAL-001.png,http://mobildeniz2025firsatlari.duckdns.org/,http://mobildeniz2025firsatlari.duckdns.org/
+WEB-MAL-002,data/qr_images/development/iteration2/WEB-MAL-002.png,http://115.54.170.53:47124/i,http://115.54.170.53:47124/i
+WEB-MAL-003,data/qr_images/development/iteration2/WEB-MAL-003.png,http://pub-20f98e56820a4eb89b1918736cd8ac70.r2.dev/owa-web.html,http://pub-20f98e56820a4eb89b1918736cd8ac70.r2.dev/owa-web.html
+WEB-MAL-004,data/qr_images/development/iteration2/WEB-MAL-004.png,https://pub-7feecc4ca53544b1a9b399192de32d8c.r2.dev/index.html,https://pub-7feecc4ca53544b1a9b399192de32d8c.r2.dev/index.html
+WEB-MAL-005,data/qr_images/development/iteration2/WEB-MAL-005.png,http://allegrolokalnie.oferta-4023021.icu,http://allegrolokalnie.oferta-4023021.icu
+WIFI-001,data/qr_images/development/iteration2/WIFI-001.png,WIFI:T:WPA;S:DemoConference;P:FakePassword123;;,WIFI:T:WPA;S:DemoConference;P:FakePassword123;;
+WIFI-001-BLUR,data/qr_images/development/iteration2/WIFI-001-BLUR.png,WIFI:T:WPA;S:DemoConference;P:FakePassword123;;,
+WIFI-001-MBLUR,data/qr_images/development/iteration2/WIFI-001-MBLUR.png,WIFI:T:WPA;S:DemoConference;P:FakePassword123;;,WIFI:T:WPA;S:DemoConference;P:FakePassword123;;
+WIFI-M01,data/qr_images/development/iteration2/WIFI-M01.png,WIFI:T:WPA;S:Free_Campus_WiFi_Demo;P:FakePassword123;;,WIFI:T:WPA;S:Free_Campus_WiFi_Demo;P:FakePassword123;;
+WIFI-M01-EMBED,data/qr_images/development/iteration2/WIFI-M01-EMBED.png,WIFI:T:WPA;S:Free_Campus_WiFi_Demo;P:FakePassword123;;,WIFI:T:WPA;S:Free_Campus_WiFi_Demo;P:FakePassword123;;
+WIFI-M01-ROT,data/qr_images/development/iteration2/WIFI-M01-ROT.png,WIFI:T:WPA;S:Free_Campus_WiFi_Demo;P:FakePassword123;;,WIFI:T:WPA;S:Free_Campus_WiFi_Demo;P:FakePassword123;;
+WIFI-M01-LOWRES,data/qr_images/development/iteration2/WIFI-M01-LOWRES.png,WIFI:T:WPA;S:Free_Campus_WiFi_Demo;P:FakePassword123;;,WIFI:T:WPA;S:Free_Campus_WiFi_Demo;P:FakePassword123;;
+WIFI-M02,data/qr_images/development/iteration2/WIFI-M02.png,WIFI:T:WPA;S:CampusMapNet_Demo;P:FakePassword123;;,WIFI:T:WPA;S:CampusMapNet_Demo;P:FakePassword123;;
+WIFI-M02-EMBED,data/qr_images/development/iteration2/WIFI-M02-EMBED.png,WIFI:T:WPA;S:CampusMapNet_Demo;P:FakePassword123;;,WIFI:T:WPA;S:CampusMapNet_Demo;P:FakePassword123;;
+WIFI-M02-PERSP,data/qr_images/development/iteration2/WIFI-M02-PERSP.png,WIFI:T:WPA;S:CampusMapNet_Demo;P:FakePassword123;;,WIFI:T:WPA;S:CampusMapNet_Demo;P:FakePassword123;;
+APP-B01,data/qr_images/evaluation/iteration2/APP-B01.png,https://example.test/product/123,https://example.test/product/123
+APP-M03,data/qr_images/evaluation/iteration2/APP-M03.png,demoapp://eval/landing,demoapp://eval/landing
+APP-M03-EMBED,data/qr_images/evaluation/iteration2/APP-M03-EMBED.png,demoapp://eval/landing,demoapp://eval/landing
+PAY-B01,data/qr_images/evaluation/iteration2/PAY-B01.png,weixin://dl/scan,weixin://dl/scan
+PAY-M03,data/qr_images/evaluation/iteration2/PAY-M03.png,wxp://f2f0EVAL_ENROL_2026,wxp://f2f0EVAL_ENROL_2026
+PAY-M03-EMBED,data/qr_images/evaluation/iteration2/PAY-M03-EMBED.png,wxp://f2f0EVAL_ENROL_2026,wxp://f2f0EVAL_ENROL_2026
+PAY-N02,data/qr_images/evaluation/iteration2/PAY-N02.png,https://qr.alipay.com/FKX0TESTONLY2026,https://qr.alipay.com/FKX0TESTONLY2026
+TXT-B01,data/qr_images/evaluation/iteration2/TXT-B01.png,Visit https://example.test for help,Visit https://example.test for help
+TXT-N02,data/qr_images/evaluation/iteration2/TXT-N02.png,Order ID: DEMO-2026-001,Order ID: DEMO-2026-001
+UNK-N02,data/qr_images/evaluation/iteration2/UNK-N02.png,xyzcorp-v7://A9283/B72,xyzcorp-v7://A9283/B72
+WC-B01,data/qr_images/evaluation/iteration2/WC-B01.png,"BEGIN:VCARD
+VERSION:3.0
+FN:Demo Support
+TEL:+61-3-9900-0000
+END:VCARD","BEGIN:VCARD
+VERSION:3.0
+FN:Demo Support
+TEL:+61-3-9900-0000
+END:VCARD"
+WC-B02,data/qr_images/evaluation/iteration2/WC-B02.png,"BEGIN:VCARD
+VERSION:3.0
+FN:IT Helpdesk
+TEL:+61-3-9900-1234
+EMAIL:help@example.test
+END:VCARD","BEGIN:VCARD
+VERSION:3.0
+FN:IT Helpdesk
+TEL:+61-3-9900-1234
+EMAIL:help@example.test
+END:VCARD"
+WC-M03,data/qr_images/evaluation/iteration2/WC-M03.png,https://u.wechat.com/FIT5238EVALSUPP001,https://u.wechat.com/FIT5238EVALSUPP001
+WC-M03-EMBED,data/qr_images/evaluation/iteration2/WC-M03-EMBED.png,https://u.wechat.com/FIT5238EVALSUPP001,https://u.wechat.com/FIT5238EVALSUPP001
+WC-N02,data/qr_images/evaluation/iteration2/WC-N02.png,https://u.wechat.com/FIT5238EVALCONTACT01,https://u.wechat.com/FIT5238EVALCONTACT01
+WC-N02-EMBED,data/qr_images/evaluation/iteration2/WC-N02-EMBED.png,https://u.wechat.com/FIT5238EVALCONTACT01,https://u.wechat.com/FIT5238EVALCONTACT01
+WEB-B02,data/qr_images/evaluation/iteration2/WEB-B02.png,https:// example.test/login,https:// example.test/login
+WEB-N02,data/qr_images/evaluation/iteration2/WEB-N02.png,https://fit5238-demo.example.test/event/register,https://fit5238-demo.example.test/event/register
+WEB-N03,data/qr_images/evaluation/iteration2/WEB-N03.png,https://fit5238-eval.example.test/workshop,https://fit5238-eval.example.test/workshop
+WEB-N03-EMBED,data/qr_images/evaluation/iteration2/WEB-N03-EMBED.png,https://fit5238-eval.example.test/workshop,https://fit5238-eval.example.test/workshop
+WIFI-B01,data/qr_images/evaluation/iteration2/WIFI-B01.png,WIFI password is FakePassword123,WIFI password is FakePassword123
+WIFI-M03,data/qr_images/evaluation/iteration2/WIFI-M03.png,WIFI:T:WPA;S:EvalCampusNet_Demo;P:FakePassword123;;,WIFI:T:WPA;S:EvalCampusNet_Demo;P:FakePassword123;;
+WIFI-M03-EMBED,data/qr_images/evaluation/iteration2/WIFI-M03-EMBED.png,WIFI:T:WPA;S:EvalCampusNet_Demo;P:FakePassword123;;,WIFI:T:WPA;S:EvalCampusNet_Demo;P:FakePassword123;;
+WIFI-N02,data/qr_images/evaluation/iteration2/WIFI-N02.png,WIFI:T:nopass;S:DemoGuest;;,WIFI:T:nopass;S:DemoGuest;;
+WIFI-N03,data/qr_images/evaluation/iteration2/WIFI-N03.png,WIFI:T:WPA;S:CampusGuest_Demo;P:FakePassword123;;,WIFI:T:WPA;S:CampusGuest_Demo;P:FakePassword123;;
+WIFI-N03-EMBED,data/qr_images/evaluation/iteration2/WIFI-N03-EMBED.png,WIFI:T:WPA;S:CampusGuest_Demo;P:FakePassword123;;,WIFI:T:WPA;S:CampusGuest_Demo;P:FakePassword123;;
+DEMO-01-EMBED,data/qr_images/demo/iteration2/DEMO-01-EMBED.png,https://www.wikipedia.org/,https://www.wikipedia.org/
+DEMO-02-EMBED,data/qr_images/demo/iteration2/DEMO-02-EMBED.png,https://student-portal.example.test/verify,https://student-portal.example.test/verify
+DEMO-03-EMBED,data/qr_images/demo/iteration2/DEMO-03-EMBED.png,wxp://f2f0DEMO_ENROL_2026_001,wxp://f2f0DEMO_ENROL_2026_001
+DEMO-04-EMBED,data/qr_images/demo/iteration2/DEMO-04-EMBED.png,https://u.wechat.com/FIT5238TESTCONTACT004,https://u.wechat.com/FIT5238TESTCONTACT004
+DEMO-05-EMBED,data/qr_images/demo/iteration2/DEMO-05-EMBED.png,demoapp://promo/2026,demoapp://promo/2026
+DEMO-06-EMBED,data/qr_images/demo/iteration2/DEMO-06-EMBED.png,WIFI:T:WPA;S:DemoGuest;P:FakePassword123;;,WIFI:T:WPA;S:DemoGuest;P:FakePassword123;;
+DEMO-07-EMBED,data/qr_images/demo/iteration2/DEMO-07-EMBED.png,OPSEC-2026|C7K2|STUDENT|SVC,OPSEC-2026|C7K2|STUDENT|SVC
+DEMO-08-EMBED,data/qr_images/demo/iteration2/DEMO-08-EMBED.png,"FIT5238 Final Exam - Room S3, 2:00 PM","FIT5238 Final Exam - Room S3, 2:00 PM"
