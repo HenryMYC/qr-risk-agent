@@ -61,7 +61,10 @@ def ratio(check):
 
 def markdown(report):
     info, cfg, data = report["code"], report["profile"], report["dataset"]
-    groups, rows = report["summary"], report["results"]
+    # Saved JSON keys may be sorted. Display splits and failed checks in workflow order.
+    groups = {key: report["summary"][key] for key in ("all selected", *SPLITS)
+              if key in report["summary"]}
+    rows = report["results"]
     summary = groups["all selected"]
     lines = [
         "# Offline QR evaluation", "",
@@ -103,7 +106,7 @@ def markdown(report):
               "| Case | Base | Split | Differences | Risk expected → observed | Binary expected → observed |",
               "|---|---|---|---|---|---|"]
     for row in rows:
-        failed = [key for key, matched in row["checks"].items() if not matched]
+        failed = [key for key in METRICS if row["checks"].get(key) is False]
         if not failed:
             continue
         def pair(key):

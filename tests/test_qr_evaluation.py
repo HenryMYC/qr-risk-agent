@@ -76,7 +76,7 @@ def test_ocr_off_run_records_scope_and_cannot_replace_a_run(tmp_path):
     assert count["web"]["positive_detection"] is None
     assert count["posters"]["total"] == count["posters"]["unassessed"]
     assert "expected_raw_payload" not in original and "ocr_text" not in original
-    assert (out / "report.md").read_text().startswith("# Offline QR")
+    assert (out / "report.md").read_text(encoding="utf-8") == report.markdown(result)
     assert main(args) == 1
     assert (out / "report.json").read_text() == original
 
