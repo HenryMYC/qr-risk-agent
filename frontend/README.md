@@ -66,6 +66,10 @@ Files ending in `.test.ts` or `.test.tsx` live beside the code they cover.
 
 ## API contract usage
 
+The [shared QR contract](../contracts/README.md) defines the upload response.
+Generate the wire types from FastAPI OpenAPI using `npm --prefix frontend run contract:generate` from the repository root.
+The adapter and view models stay in the frontend. Tests load the same redacted JSON examples as the backend.
+
 The default application calls only:
 
 ```text

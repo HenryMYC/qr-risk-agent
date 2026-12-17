@@ -12,6 +12,7 @@ from app.agent.service import run_agent, run_agent_v2
 from app.contracts.models_v2 import (
     AnalysisMeta,
     AnalysisResponseV2,
+    ErrorResponseV2,
     PayloadView,
     PayloadType,
 )
@@ -103,7 +104,7 @@ async def analyze_url(
 @router.post(
     "/analyze-qr",
     response_model=AnalysisResponseV2,
-    responses=ERROR_RESPONSES,
+    responses={status: {"model": ErrorResponseV2} for status in ERROR_RESPONSES},
 )
 async def analyze_qr(
     request: Request,
@@ -145,6 +146,7 @@ async def analyze_qr(
         request.app.state.agent_limiter,
     )
     response = AnalysisResponseV2(
+        success=True,
         analysis_id=analysis_id,
         payload=_public_payload_view(payload),
         image_context=image_context,
@@ -170,14 +172,14 @@ def _public_payload_view(payload: QRPayloadInternal) -> PayloadView:
     """Build the contract view without exposing raw tokens or passwords."""
 
     display_content = _safe_display_content(payload)
-    return PayloadView(
-        payload_type=payload.payload_type,
-        platform=None if payload.payload_type == PayloadType.UNKNOWN else payload.platform,
-        scheme=payload.scheme,
-        display_content=display_content,
-        classification_confidence=payload.classification_confidence,
-        details=_public_payload_details(payload, display_content),
-    )
+    return PayloadView.parse_obj({
+        "payload_type": payload.payload_type,
+        "platform": None if payload.payload_type == PayloadType.UNKNOWN else payload.platform,
+        "scheme": payload.scheme,
+        "display_content": display_content,
+        "classification_confidence": payload.classification_confidence,
+        "details": _public_payload_details(payload, display_content),
+    })
 
 
 def _public_payload_details(

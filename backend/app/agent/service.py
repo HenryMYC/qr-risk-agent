@@ -380,6 +380,10 @@ async def run_agent_v2(
         raise internal_error() from exc
 
     try:
-        return AgentResultV2.parse_obj(raw_result)
+        result = AgentResultV2.parse_obj(raw_result)
+        if (payload.payload_type != PayloadType.WEB_URL
+                and result.assessment.binary_prediction is not None):
+            raise agent_invalid_output()
+        return result
     except (ValidationError, TypeError) as exc:
         raise agent_invalid_output() from exc

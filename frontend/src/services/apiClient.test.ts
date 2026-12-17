@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient, ApiClientError } from './apiClient';
 import { mockResponses } from '../mocks/apiResponses';
-import { analysisV2Mocks } from '../mocks/analysisV2Responses';
+import { analysisV2ErrorMocks, analysisV2Mocks } from '../mocks/analysisV2Responses';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -57,5 +57,24 @@ describe('API client contract foundation', () => {
     expect(result.assessment.riskScore).toBeNull();
     const requestInit = fetchMock.mock.calls[0][1] as RequestInit;
     expect((requestInit.body as FormData).get('file')).toBe(file);
+  });
+});
+
+describe('Shared QR response boundary', () => {
+  it('keeps a decoded unknown distinct from a QR_NOT_FOUND error', async () => {
+    const file = new File(['fixture'], 'qr.png', { type: 'image/png' });
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse(analysisV2Mocks.unknown))
+      .mockResolvedValueOnce(jsonResponse(analysisV2ErrorMocks.qrNotFound, 422));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      await expect(apiClient.analyzeQrV2(file)).resolves.toMatchObject({ payload: { type: 'unknown' } });
+      await expect(apiClient.analyzeQrV2(file)).rejects.toMatchObject({
+        status: 422,
+        detail: { code: 'QR_NOT_FOUND' },
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

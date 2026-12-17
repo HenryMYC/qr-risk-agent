@@ -239,3 +239,18 @@ def test_v2_agent_connection_failure_returns_503(settings) -> None:
         )
 
     assert_error(response, 503, "AGENT_UNAVAILABLE", True)
+
+
+def test_non_web_binary_prediction_is_rejected_at_agent_boundary(settings) -> None:
+    class WebOnlyAgent:
+        def analyze_payload(self, payload, image_context, analysis_id):
+            result = valid_v2_result()
+            result["assessment"].update(risk_level="low", risk_score=9, binary_prediction=0)
+            return result
+
+    with build_client(settings, WebOnlyAgent()) as client:
+        response = client.post(
+            "/api/analyze-qr",
+            files={"file": ("text.png", make_qr_png("plain text"), "image/png")},
+        )
+    assert_error(response, 502, "AGENT_INVALID_OUTPUT", True)

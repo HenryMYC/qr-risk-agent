@@ -120,3 +120,20 @@ describe('Iteration 2 analysis response adapter', () => {
     ]);
   });
 });
+
+describe('Shared payment contract', () => {
+  it.each([
+    [analysisV2Mocks.payment, 'not_assessed', 'unknown', null],
+    [analysisV2ContextMocks.monashPaymentMismatch, 'mismatch', 'high', 85],
+    [analysisV2ContextMocks.paymentUnavailable, 'not_assessed', 'unknown', null],
+  ] as const)('maps $image_context.extraction_status without inventing a binary verdict',
+    (response, status, riskLevel, riskScore) => {
+      const result = normalizeAnalysisResponse(response);
+      expect(result.payload.type).toBe('payment');
+      expect(result.assessment).toMatchObject({
+        riskLevel, riskScore, binaryPrediction: null,
+        context: { status, hasMismatch: status === 'mismatch' },
+      });
+    },
+  );
+});

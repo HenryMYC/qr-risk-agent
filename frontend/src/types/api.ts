@@ -1,16 +1,11 @@
-export type RiskLevel = 'low' | 'medium' | 'high' | 'unknown';
+import type { components } from './qr.generated';
 
-export type BinaryPrediction = 0 | 1 | null;
-
-export type ErrorCode =
-  | 'INVALID_URL'
-  | 'UNSUPPORTED_FILE_TYPE'
-  | 'FILE_TOO_LARGE'
-  | 'QR_NOT_FOUND'
-  | 'AGENT_TIMEOUT'
-  | 'AGENT_INVALID_OUTPUT'
-  | 'AGENT_UNAVAILABLE'
-  | 'INTERNAL_ERROR';
+type Schemas = components['schemas'];
+export type RiskLevel = Schemas['RiskLevel'];
+export type BinaryPrediction = Schemas['Assessment']['binary_prediction'];
+export type ErrorDetail = Schemas['ErrorDetailV2'];
+export type ErrorCode = ErrorDetail['code'];
+export type ErrorResponse = Schemas['ErrorResponseV2'];
 
 export interface AnalysisResult {
   success: true;
@@ -23,17 +18,6 @@ export interface AnalysisResult {
   summary: string;
   evidence: Array<Record<string, unknown>>;
   recommendation: string;
-}
-
-export interface ErrorDetail {
-  code: ErrorCode;
-  message: string;
-  retryable: boolean;
-}
-
-export interface ErrorResponse {
-  success: false;
-  error: ErrorDetail;
 }
 
 export interface HealthResponse {

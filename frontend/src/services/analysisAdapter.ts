@@ -5,8 +5,8 @@ import type {
   PayloadViewModel,
 } from '../types/analysis';
 
-function assertNever(value: never): never {
-  throw new Error(`Unsupported payload type: ${JSON.stringify(value)}`);
+function assertNever(_value: never): never {
+  throw new Error('Unsupported payload type');
 }
 
 function normalizePayload(payload: PayloadView): PayloadViewModel {
