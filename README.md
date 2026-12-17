@@ -2,6 +2,15 @@
 
 FIT5238 Team 5 QR-content analysis MVP, covering the Iteration 1 URL workflow and the Iteration 2 multi-type QR workflow.
 
+## Local contract and evaluation tools
+
+The post-course refactor keeps the original upload API and adds two workflows for contributors.
+
+- [Change a QR response](contracts/README.md) with seven discriminated payload models, generated TypeScript and 15 shared examples.
+- [Verify the dataset and evaluate locally](docs/local-evaluation.md) with versioned image and label fingerprints, per-split results and a run comparison. The built-in offline profile does not contact URL reputation providers or navigate to decoded destinations.
+
+A low score from local URL rules alone is insufficient to establish safety. The evaluation split has no labelled malicious Web examples. Report the sample counts and provider settings with results.
+
 ## What is implemented
 
 The application accepts a PNG or JPEG QR image, decodes it, extracts optional surrounding text, classifies the decoded payload, and returns a structured risk assessment. Seven payload types are supported: Web URL, payment, WeChat contact card, app deep link, plain text, Wi-Fi configuration, and unknown.
@@ -33,7 +42,9 @@ qr-risk-agent/
 |-- frontend/          # React/Vite user interface and Frontend tests
 |-- sandbox_worker/    # Authenticated Playwright inspection service and policy tests
 |-- docker/sandbox/    # Pinned sandbox-worker image
-|-- data/              # Dataset, QR fixtures, payloads, and validation outputs
+|-- contracts/         # Upload OpenAPI snapshot and shared redacted fixtures
+|-- data/              # QR fixtures, annotations and version manifests
+|-- tools/             # Local contract export and dataset evaluation
 |-- docs/              # Cross-component setup and deployment guides
 |-- docker-compose.yml # Sandbox worker only; not a full-stack production stack
 |-- CONTRIBUTING.md
@@ -192,13 +203,16 @@ Run automated checks from the repository root:
 
 ```bash
 PYTHONPATH=.:backend python -m pytest -q \
-  agent/test backend/tests sandbox_worker/test
+  agent/test backend/tests sandbox_worker/test tests
+python tools/export_contract.py --check
+npm --prefix frontend run contract:check
+python -m tools.qr_eval check
 npm --prefix frontend test
 npm --prefix frontend run build
 python -m compileall -q agent backend/app backend/tests sandbox_worker
 ```
 
-Unit tests use mocks or fakes and do not require live provider credentials. A passing unit suite does not prove that external APIs, DNS, Chromium, or deployment firewall rules are available.
+Tests include local image decoding, controlled fakes and in-process API requests. No live provider credentials are needed. A passing unit suite does not prove that external APIs, DNS, Chromium, or deployment firewall rules are available.
 
 ## Deployment
 

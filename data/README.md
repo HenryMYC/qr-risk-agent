@@ -1,5 +1,9 @@
 # QR Code URL Risk Analysis Dataset
 
+## Current validation
+
+See the [local evaluation guide](../docs/local-evaluation.md) for the current version, historical differences and run procedure. The original course notes below describe several stages of data collection. Use `python -m tools.qr_eval check` for counts on the current CSV and image bytes.
+
 ## Overview
 
 This dataset supports the FIT5238 Assignment 2 Iteration 1 and Iteration 2. The system processes uploaded QR code images, decodes the embedded payloads, classifies their types (Iteration 2), and evaluates URL risks.

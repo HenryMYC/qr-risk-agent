@@ -1,5 +1,5 @@
-# Tests
+# Cross-module tests
 
-This directory is reserved for shared test utilities and integration tests.
+Run `PYTHONPATH=.:backend python -m pytest -q tests` from the repository root with the backend development dependencies installed.
 
-Module-specific tests may live beside their implementation when appropriate. Every Merge Request must run the tests relevant to its changes and document any required environment setup.
+These tests cover the version manifests, leakage checks, absence of label injection, in-process QR evaluation, result comparisons and output integrity. OCR is disabled in the deterministic suite. For real OCR measurements use the [local evaluation guide](../docs/local-evaluation.md).
