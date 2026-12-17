@@ -9,6 +9,8 @@ The post-course refactor keeps the original upload API and adds two workflows fo
 - [Change a QR response](contracts/README.md) with seven discriminated payload models, generated TypeScript and 15 shared examples.
 - [Verify the dataset and evaluate locally](docs/local-evaluation.md) with versioned image and label fingerprints, per-split results and a run comparison. The built-in offline profile does not contact URL reputation providers or navigate to decoded destinations.
 
+[Worked example · 同一张付款码的两种判断](reports/qr-eval/i2-public-1/README.md) compares two runs on the same 101 images. With Tesseract enabled, 27/27 poster assessments matched their context labels. The local Web rules still returned low risk for 9 of 13 positively labelled Web images.
+
 A low score from local URL rules alone is insufficient to establish safety. The evaluation split has no labelled malicious Web examples. Report the sample counts and provider settings with results.
 
 ## What is implemented

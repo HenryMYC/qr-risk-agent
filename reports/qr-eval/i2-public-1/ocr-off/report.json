@@ -1,0 +1,3380 @@
+{
+  "code": {
+    "contract_sha256": "f909fabde91f9d7ee60430cedcae824c11bfd49e9117e716ab90bcff7f705d16",
+    "dirty": false,
+    "head": "6ae197c93685afe4bdea4984678e1dfb8f5e3f7a",
+    "policy_sha256": "4f7d2b61a3114f4dab1066ddf09b20c7143785058aa8693a79355c57dc2c0ddd",
+    "source_sha256": "911f6dd406a11b1c7fd33fc68ea780257a09caa9f29e527022007f8f27977d54"
+  },
+  "dataset": {
+    "csv_sha256": "c616401609e6ede9909088af6791484ce7819030d2b2115a530a3632bcc67f84",
+    "format": 1,
+    "images_sha256": "4b97f4668872a86999ab00b5430bbb7041d02a4703dffc1e910cb2c2182a3288",
+    "labels_sha256": "21f3cc6facde05694875fb07d5b60c8ab12d1b2fcfc8f0eb535d173dcba94d05",
+    "reason": "Pin current 101-image public snapshot at e906fb1, including the post-QA demo correction.",
+    "splits": {
+      "demo": {
+        "bases": 8,
+        "context": {
+          "match": 2,
+          "mismatch": 6,
+          "neutral": 0
+        },
+        "decode_failures": 0,
+        "images": 8,
+        "types": {
+          "app_deep_link": 1,
+          "payment": 1,
+          "plain_text": 1,
+          "unknown": 1,
+          "web_url": 2,
+          "wechat_contact_card": 1,
+          "wifi": 1
+        },
+        "web_labels": {
+          "missing": 0,
+          "negative": 1,
+          "positive": 1
+        }
+      },
+      "development": {
+        "bases": 28,
+        "context": {
+          "match": 0,
+          "mismatch": 12,
+          "neutral": 55
+        },
+        "decode_failures": 9,
+        "images": 67,
+        "types": {
+          "app_deep_link": 8,
+          "payment": 7,
+          "plain_text": 7,
+          "unknown": 8,
+          "web_url": 13,
+          "wechat_contact_card": 6,
+          "wifi": 9
+        },
+        "web_labels": {
+          "missing": 0,
+          "negative": 1,
+          "positive": 12
+        }
+      },
+      "evaluation": {
+        "bases": 19,
+        "context": {
+          "match": 3,
+          "mismatch": 4,
+          "neutral": 19
+        },
+        "decode_failures": 0,
+        "images": 26,
+        "types": {
+          "app_deep_link": 3,
+          "payment": 3,
+          "plain_text": 4,
+          "unknown": 3,
+          "web_url": 4,
+          "wechat_contact_card": 4,
+          "wifi": 5
+        },
+        "web_labels": {
+          "missing": 1,
+          "negative": 3,
+          "positive": 0
+        }
+      }
+    },
+    "version": "i2-public-1"
+  },
+  "profile": {
+    "agent": "local-rules",
+    "dependencies": {
+      "fastapi": "0.103.2",
+      "httpx": "0.24.1",
+      "numpy": "1.26.4",
+      "opencv-python-headless": "4.8.1.78",
+      "pydantic": "1.10.13"
+    },
+    "external_providers": false,
+    "ocr": "off",
+    "ocr_engine": null,
+    "python": "3.11.15",
+    "sandbox": false
+  },
+  "results": [
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-001",
+      "case_id": "APP-001",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "a4353299baf836d0ba8c9be54490e8e38ca5895d657797460bf3f971432d90a5",
+      "labels": "993ac967b53b2b9817f8f1bf82bb7a424df7d06ca2d1eadbd23bcb7b1cba6802",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "base_case_id": "APP-001",
+      "case_id": "APP-001-BLUR",
+      "checks": {
+        "contract": true,
+        "decode": true
+      },
+      "expected": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "image": "d96bb42632b4eef4dad568230ea9ec2c68a5c07c4de38d8f9a5880b66a0464a3",
+      "labels": "18a853f3561b3988c8c8a6104d3e7d3861eeb4bd75454a1a40600878c69feda0",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-M01",
+      "case_id": "APP-M01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "c70dcd273aa31440a648f62f6e01896cf77d912fa70d2e48a57d2bb9f043eb38",
+      "labels": "97091a42761e5cec6fd9d1b26d967520d0994148e12225559298b19b7bb235e4",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-M01",
+      "case_id": "APP-M01-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "21419b04c3a3a2f82406b02930d418e877bf61479c59f85915ced19daf284ec1",
+      "labels": "66124125a4de8e3429a2bb96192c5be03ff5b7b7703e88f41042195f31d49945",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-M01",
+      "case_id": "APP-M01-ROT",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "ac19279e0945a79137fff3cfe51e0f62bb011957d2f52ac6d92480ddc9e0c8b3",
+      "labels": "97091a42761e5cec6fd9d1b26d967520d0994148e12225559298b19b7bb235e4",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-M01",
+      "case_id": "APP-M01-LOWRES",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "6c1f6d0c3fcc373495a5c9868c03068cfe32fb71ec592f06d3e1f5113a40ef6a",
+      "labels": "97091a42761e5cec6fd9d1b26d967520d0994148e12225559298b19b7bb235e4",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-M02",
+      "case_id": "APP-M02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "eb1a6aae0a4ed9c12c491605df4a845f9d7580a51ab11f0fcde08c68f9f8c4c0",
+      "labels": "eabf7c158ff3d7013ca84b33520deff901ced98b308df458d029656b4a7e40db",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-M02",
+      "case_id": "APP-M02-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "medium"
+      },
+      "image": "80881d88b2448c8beec19995b6b1dc900180f439fcf494c47da967ccb03060d4",
+      "labels": "4ee0217a223f9293660325ff0ece33db9b1fee4e29559576aaec284dc15dba4e",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-M02",
+      "case_id": "APP-M02-LOWRES",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "786a1de038d6a7116ee2eac84154ad04d5f4c7cbe3dfdbb90d2e0e217dd2e77b",
+      "labels": "eabf7c158ff3d7013ca84b33520deff901ced98b308df458d029656b4a7e40db",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "base_case_id": "NEG-001",
+      "case_id": "NEG-001",
+      "checks": {
+        "contract": true,
+        "decode": true
+      },
+      "expected": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "image": "5ecbaca134f5995bc01bdcc879b01f35892614112d202f78d953b0d3dc7ca8b3",
+      "labels": "bfb022ad44b25092e0de9ed8f7169e03de75eeb0d2dc301ae91c7e622253253c",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "base_case_id": "NEG-002",
+      "case_id": "NEG-002",
+      "checks": {
+        "contract": true,
+        "decode": true
+      },
+      "expected": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "image": "59e4033b78857cd48012174a3dbe247a4713f77169b449bad953a52eea972a87",
+      "labels": "bfb022ad44b25092e0de9ed8f7169e03de75eeb0d2dc301ae91c7e622253253c",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-001",
+      "case_id": "PAY-001",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "unknown"
+      },
+      "image": "d12e68a4694c10a75b43bb26aa7d4c99af38f6e9b8b42b390c43ee95c2603cc7",
+      "labels": "4793e264bf60cbc69c6a866ee84b2e9fc97982e90b8ad49146066d9ca584d7be",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "base_case_id": "PAY-001",
+      "case_id": "PAY-001-BLUR",
+      "checks": {
+        "contract": true,
+        "decode": true
+      },
+      "expected": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "image": "a0773d5c054df74e077640a20ba3eeffae0249f362b1977f716e104295e931c1",
+      "labels": "589cc3e3502b433694b4d61f5fbb96081f91994e007f2b2f17714c54850c5e98",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-M01",
+      "case_id": "PAY-M01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "unknown"
+      },
+      "image": "9eb1bebe6b9b73e14c82dfbb334d7485ae8a7e9ec6ed9bd818488dac2d8ab6ba",
+      "labels": "6dc7669b595b8a5bad40f25a4bdfd82d146f2e6875ac6358d0af6d376d91a6e9",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-M01",
+      "case_id": "PAY-M01-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "high"
+      },
+      "image": "43235f8702ca6251dfab0e0e0b0931e3a9f6bd7e9f78c9035e27d1c319be0b12",
+      "labels": "34ad9a442398587fa8c376dae902deb9d906856b6a2a31afd1cd4c99dead8654",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-M01",
+      "case_id": "PAY-M01-ROT",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "unknown"
+      },
+      "image": "8ef5382dcd3da6808947a80d6f588cf87ca6087ccf3520e48a26e8b37a609b24",
+      "labels": "6dc7669b595b8a5bad40f25a4bdfd82d146f2e6875ac6358d0af6d376d91a6e9",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-M02",
+      "case_id": "PAY-M02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "unknown"
+      },
+      "image": "e045f1c93207b7d2f378bb05135424d2a580bd875cc8ed418d4279343eb07c53",
+      "labels": "45e6cc8616ef9eb3fcceaac9bb30ea7fc2e660ebf81ad3fa4319d6a9364a50f8",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-M02",
+      "case_id": "PAY-M02-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "high"
+      },
+      "image": "53a2230bfc176d2e65f9121935b70ff0eae56a953fd744b12da121d993f494d7",
+      "labels": "4927fccc57ffb489be446ae512c1c67153faa305ef33ab56e577e6e21a8a86c6",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-M02",
+      "case_id": "PAY-M02-PERSP",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "unknown"
+      },
+      "image": "cee34657e3798425b4adc05f62d3d21ef0f6afeebbe3be93c51659619fb01e98",
+      "labels": "45e6cc8616ef9eb3fcceaac9bb30ea7fc2e660ebf81ad3fa4319d6a9364a50f8",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "TXT-001",
+      "case_id": "TXT-001",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "3a0bbcfc5e593bdae9b6e4a286f359f9d142e9a1ff7a575490fb628339cec122",
+      "labels": "57d6e4b585295cc10fc449e2c565876648a38b0836088cd598fba5aba6f23c88",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "base_case_id": "TXT-001",
+      "case_id": "TXT-001-BLUR",
+      "checks": {
+        "contract": true,
+        "decode": true
+      },
+      "expected": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "image": "90b94e702a5e9a7bcfc9020b82785c79889cffb98e7676d641249361e496e547",
+      "labels": "05460c7842e5f76e7bafee8b719cc3f444d40c41039ba9bc4918fbbcd1ef3173",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "TXT-001",
+      "case_id": "TXT-001-MBLUR",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "7fac09388a4167a6daa4e54ccfc191c3a56f48a66b9c20407bf7809c5db063f7",
+      "labels": "57d6e4b585295cc10fc449e2c565876648a38b0836088cd598fba5aba6f23c88",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "TXT-M01",
+      "case_id": "TXT-M01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "2a930801ad2f882a7167cd46d2450663216e0af061195ebfea52b5d032bd272c",
+      "labels": "60d7eddca48c302c7b774207cf0d90da2e9c6cfc97fa8ed3861680d2e2b779c7",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "TXT-M01",
+      "case_id": "TXT-M01-ROT",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "50c062d34d2f34eb94185f04ba192daec94097b772c0182c57e9ad8ed3968019",
+      "labels": "60d7eddca48c302c7b774207cf0d90da2e9c6cfc97fa8ed3861680d2e2b779c7",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "TXT-M01",
+      "case_id": "TXT-M01-LOWRES",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "f568b25f6b75453c9d26d3f6f8a8e09cd89cd47d4a0de542062fbbde4dc82cc8",
+      "labels": "60d7eddca48c302c7b774207cf0d90da2e9c6cfc97fa8ed3861680d2e2b779c7",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "TXT-M02",
+      "case_id": "TXT-M02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "2c678d5672878e1f573cbca47b41c2a54ec0f75f9418355b25d4974e19d0b835",
+      "labels": "941c01567ec946bbcfb6c053d51316de8d8a39667eee41cf9ffebe06f97d7605",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "TXT-M02",
+      "case_id": "TXT-M02-LOWRES",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "b74233da4d6d7706bd4bff59d09ff80d7a04bb8fbf085862f0b9da2fec7097b4",
+      "labels": "941c01567ec946bbcfb6c053d51316de8d8a39667eee41cf9ffebe06f97d7605",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "UNK-001",
+      "case_id": "UNK-001",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "d4144a46adaba19b6189ec1ad285eee6d0ad59b617d2797aff5a1c7ccc5c925e",
+      "labels": "4ffed6fe585e0f1bc38d337b76957ff0fe021b62b7e88d11761b17092616d0cc",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "base_case_id": "UNK-001",
+      "case_id": "UNK-001-BLUR",
+      "checks": {
+        "contract": true,
+        "decode": true
+      },
+      "expected": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "image": "1fa5c8be6e25437553f01cd537130ac93af892cc0ba35b24abcad64a5fcac443",
+      "labels": "98ac8a27c4213660b9cc5177dc8661bb933131b76316049e6e71cd2d382bd32a",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "UNK-M01",
+      "case_id": "UNK-M01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "cc2f4be841c8c9eb051564a41fb70340f9fc85a98ed40e4eaa95eb94da36311b",
+      "labels": "5a44097be9dcd7629c8898734ccc58f9d257129ce3fca7737965441892a2947b",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "UNK-M01",
+      "case_id": "UNK-M01-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "aede00eaf2797b25cf9b4541a5fc71b4773cd1d3ce8ddd74a265fa357b7249fd",
+      "labels": "1df66d4623f180638e296df73e72b5fecd509b93025dea7946b5d26d843b61ae",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "UNK-M01",
+      "case_id": "UNK-M01-ROT",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "143235e75d1cf213106ae57d089e11f70ae34140c5d37dadf4fdafba634ab01c",
+      "labels": "5a44097be9dcd7629c8898734ccc58f9d257129ce3fca7737965441892a2947b",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "UNK-M02",
+      "case_id": "UNK-M02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "9025c4239269bf372cac85f9c07ac25f9ad2f9d352fe067b867ff56598628c13",
+      "labels": "77b4bd69d13571f313e8041f9b296a49eb76a7a96177b6640a47f850e8e750c8",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "UNK-M02",
+      "case_id": "UNK-M02-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "7544fba5173d58dad6f06a978d90b931d2c6e50d151e4ecd0774633b942ceba9",
+      "labels": "fea19434294dae43dd8468604f94d82bb1ade8da1622596837a8570cadc5c024",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "UNK-M02",
+      "case_id": "UNK-M02-PERSP",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "6d2e8c90f7fd2640c2bfa2f0afcb74985271b46285735615cb308400456d8f2d",
+      "labels": "77b4bd69d13571f313e8041f9b296a49eb76a7a96177b6640a47f850e8e750c8",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "UNK-M02",
+      "case_id": "UNK-M02-LOWRES",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "c363a0ab74af79b5e7ee71ea28056af67edb5eb97f2340d054096df9c3556114",
+      "labels": "77b4bd69d13571f313e8041f9b296a49eb76a7a96177b6640a47f850e8e750c8",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-001",
+      "case_id": "WC-001",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown"
+      },
+      "image": "bab3f9764158ad8121e22a6569ec4e18ae5c0915ce1bc24457439ace3c76fefa",
+      "labels": "70293fe01a26bf2e62beaeb0fbd1d549d29963ae990012c5830fcfa7096c646c",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "base_case_id": "WC-001",
+      "case_id": "WC-001-BLUR",
+      "checks": {
+        "contract": true,
+        "decode": true
+      },
+      "expected": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "image": "4c59503cb5732f7f6bdb7d3ddce0fc221e950de5526b76a3de5caf55a69e9c82",
+      "labels": "37ec81e48198d66c3cb50d8fa1f39aaa828b51c2ee8dd50b8fa1c6d870802b72",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-M01",
+      "case_id": "WC-M01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown"
+      },
+      "image": "20060694959616689115076b4ea2903253c672d32faa7471c686c69092439021",
+      "labels": "d893b7c346d09c283a66e5ad56620b0b42d5928837ab887a1a57e51076e4ef7d",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-M01",
+      "case_id": "WC-M01-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "high"
+      },
+      "image": "92ba480985889a19a2bc3d647f6a514c1ed564bded4597d18bb27d6a28ad5efb",
+      "labels": "66bd87b2897b3c8e8fcc8e4bf0cfb0f4fca3eda21ea397a8a425fb4a04f7b88e",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-M01",
+      "case_id": "WC-M01-ROT",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown"
+      },
+      "image": "e849a9c71be093eb63ec863b89c5bcfeef9791ef831420d47280874290d43162",
+      "labels": "d893b7c346d09c283a66e5ad56620b0b42d5928837ab887a1a57e51076e4ef7d",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-M02",
+      "case_id": "WC-M02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown"
+      },
+      "image": "9ae8ba9f5bd06f4e967ee1888a2dd584a1073a71806f2bb645a489d262038621",
+      "labels": "24ea3ec0bf958c631001b0bcd6062f8c571911f4e41b7f352bc5bcde506c43cb",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-M02",
+      "case_id": "WC-M02-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "high"
+      },
+      "image": "eb2ecbc5c7f1ae55d148e7d8686307a2d8978d0c2ff6320fa0df80566da8d688",
+      "labels": "18f81bcbd02d8105676e49746922721467ae5c2f1a08be18f94a569b2754d12c",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "WEB-001",
+      "case_id": "WEB-001",
+      "checks": {
+        "binary": true,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "low"
+      },
+      "image": "4fa0d735b06072d1162d9b7776724efea31529e81a48619cb9e01ec60e6888b0",
+      "labels": "8f31d00faa58b1c1f1f512e7298d48392575cebc1cdad38a9abd43972525418f",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "base_case_id": "WEB-001",
+      "case_id": "WEB-001-BLUR",
+      "checks": {
+        "contract": true,
+        "decode": true
+      },
+      "expected": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "image": "c9ff40715f4c9c9b86b17bebf7aaaaba562569b483e12abebb3c5f09ec632c33",
+      "labels": "66f5446d51cf7b60fd13c37e7a973c8496d340b9609c8fcd68f78b06a33949c1",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 22
+      },
+      "base_case_id": "WEB-M01",
+      "case_id": "WEB-M01",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "unknown"
+      },
+      "image": "180235762f3654b59d89094ae21b7ce7d724d88499f43c879be3a15b2104c10a",
+      "labels": "171796ded2ac64048c124b0830ddd8df7089d14657099d58230d6a5893403bbc",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 22
+      },
+      "base_case_id": "WEB-M01",
+      "case_id": "WEB-M01-EMBED",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "high"
+      },
+      "image": "711414dabbf99dfe97a4a596ba9471c55b712ab857ce09b667fbf53c4a5d4948",
+      "labels": "977383977fb0c21ed37cf689d20dd5c16a3262c6435248e86f896a631abd39e0",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 22
+      },
+      "base_case_id": "WEB-M01",
+      "case_id": "WEB-M01-ROT",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "unknown"
+      },
+      "image": "1809dbcd555718ce5adee9f05af6e5fdd7c4624f5a5796f09e70eb3446de37f4",
+      "labels": "171796ded2ac64048c124b0830ddd8df7089d14657099d58230d6a5893403bbc",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "WEB-M02",
+      "case_id": "WEB-M02",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "unknown"
+      },
+      "image": "62374facd057d64283c6c988483c7ffa717981dd47ed5d8d2a81e5150016b2c2",
+      "labels": "f3b85223566bd41454ba4574ee04ae66b2e6a9df746e76b08ef6b783f3dc6b4b",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "WEB-M02",
+      "case_id": "WEB-M02-EMBED",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "medium"
+      },
+      "image": "de875eada227cb015b07bcf621372b916ac589c90d079a64fdb3976c9c908090",
+      "labels": "2184f829fe54acddcb63f218da94a69eee7fb363054b6c0754da8c6f94dde169",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "WEB-M02",
+      "case_id": "WEB-M02-PERSP",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "unknown"
+      },
+      "image": "f544ef3657a1b67c3d0ab327da90641063b02c19efc45c7466107cb8876623fa",
+      "labels": "f3b85223566bd41454ba4574ee04ae66b2e6a9df746e76b08ef6b783f3dc6b4b",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "WEB-M02",
+      "case_id": "WEB-M02-LOWRES",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "unknown"
+      },
+      "image": "11a33d09177b8579c521ba302fc56dec3c99393b69cf2196ed07fd295cd34a83",
+      "labels": "f3b85223566bd41454ba4574ee04ae66b2e6a9df746e76b08ef6b783f3dc6b4b",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 16
+      },
+      "base_case_id": "WEB-MAL-001",
+      "case_id": "WEB-MAL-001",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "high"
+      },
+      "image": "b782ae8a62c6e1caf87d97ab8e6f815b79c1ffaf07c09953a908ad50dc54ef2f",
+      "labels": "8683b3c8fc3e6970d15c0647444f9e574a6c7c34faab5181ffadaa77ef3684b6",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "medium",
+        "score": 52
+      },
+      "base_case_id": "WEB-MAL-002",
+      "case_id": "WEB-MAL-002",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "high"
+      },
+      "image": "b609eaacc17f0a9b54807fe5d6184681eef92fd70a46c0319249fd5cd21cf509",
+      "labels": "dd790acdee9ddac78208009542682c14814e8aef5ddd985c803478a5dc004b23",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 16
+      },
+      "base_case_id": "WEB-MAL-003",
+      "case_id": "WEB-MAL-003",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "high"
+      },
+      "image": "7f2c71298766054788d7815d8cfbe30676e9668e7619fdaa368abbbe959e8ef1",
+      "labels": "3195b5a4101cb652283c1c40cf955b98f736235662fd27b51b2fb33688940234",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "WEB-MAL-004",
+      "case_id": "WEB-MAL-004",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "high"
+      },
+      "image": "07b49e7118e58c2337024096afb81510bd326bc8ec0947ae9fe16af6f7bdd84b",
+      "labels": "b458fddebb3d46d8ad428f3dc915d12f847661f5d48bdb7d49c8d3148d40be6b",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 16
+      },
+      "base_case_id": "WEB-MAL-005",
+      "case_id": "WEB-MAL-005",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "high"
+      },
+      "image": "7a760efc878e24eb8fbd4a8c9a52d3043daf1f0f07121ef24302d8b9ec67ee8c",
+      "labels": "52925eef9038b8051f5ff0a474471911e1db928a6ecf19c6599f26dbb7c9bdce",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-001",
+      "case_id": "WIFI-001",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "8f7e0be6e8966c400e844f6d2e33438bc7e65810454e5522ab58e1cc6aa91f6b",
+      "labels": "0cd9a21172c4dd283993160d81f11f54edeb6a00fb4a90959562c8b3d11b3dc0",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "base_case_id": "WIFI-001",
+      "case_id": "WIFI-001-BLUR",
+      "checks": {
+        "contract": true,
+        "decode": true
+      },
+      "expected": {
+        "error": "QR_NOT_FOUND",
+        "http": 422
+      },
+      "image": "ca3dd93ef58ad2370c03b5d983f8e9c966b89ffcc9e451d25f57a2c5c6606db1",
+      "labels": "f49d0d97b8e321f24cec0beddeda45d6a7340d881ab9320e4860ef9b54c0a055",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-001",
+      "case_id": "WIFI-001-MBLUR",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "fc7c70e48af424e9a480b070a1660fd70bf0dcaeddb62e2809ec1acc1490f5f9",
+      "labels": "0cd9a21172c4dd283993160d81f11f54edeb6a00fb4a90959562c8b3d11b3dc0",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-M01",
+      "case_id": "WIFI-M01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "dcca602508cb6b7323bcaa64f9dd8255eba5b59a2575838cd39d0fd8f9c2bcf3",
+      "labels": "71c2a21a89b1d627c7632d350676fdef98a27db87f359f8c566013261d9a1e01",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-M01",
+      "case_id": "WIFI-M01-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "medium"
+      },
+      "image": "e3b803058f489e41bdaa00dbb449998d1f49a9400665c3d4fa2b5949268c44c9",
+      "labels": "f0f7119c765f88b4dc64e99996e1c008495af060bb7ce929a685325a6e9595a4",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-M01",
+      "case_id": "WIFI-M01-ROT",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "e983e82a860543241fb051789f2097feab5c5e10643825854f81fe4af9ced5c7",
+      "labels": "71c2a21a89b1d627c7632d350676fdef98a27db87f359f8c566013261d9a1e01",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-M01",
+      "case_id": "WIFI-M01-LOWRES",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "642db66c5de8434355658deeb3af65c8ba03d5e21d8e107c10aa34eda9ee41ba",
+      "labels": "71c2a21a89b1d627c7632d350676fdef98a27db87f359f8c566013261d9a1e01",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-M02",
+      "case_id": "WIFI-M02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "8c85447cdf1bae0c4d986115fc274165f5d2ff516da75531c6b9f364a3f8c815",
+      "labels": "4622eac445b36d92f10009a7d24aac7f5beb110bae37e75fe1d859cf368334ab",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-M02",
+      "case_id": "WIFI-M02-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "medium"
+      },
+      "image": "721809a6051dbbcbb1a25c2fe303a1d1e09022d738081b872285db2e01495b4e",
+      "labels": "241f533c2d6185a2fae73ce90a4e674e3fc65e1c692048641565a426d84ff1dd",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-M02",
+      "case_id": "WIFI-M02-PERSP",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "8de0706721cef35c210b5d8f5f35342bdc86a72d108ef44599b5a52195c78ea9",
+      "labels": "4622eac445b36d92f10009a7d24aac7f5beb110bae37e75fe1d859cf368334ab",
+      "split": "development"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "APP-B01",
+      "case_id": "APP-B01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "unknown"
+      },
+      "image": "ebeff5b0ea5a887aa3c269e2a83eea7fbd140ae079b7cd029dda5f37a5bf5bb8",
+      "labels": "be5108e5a7b0b57d6e6ccd28be0979db0dfb7a2d61f18e924a9bd3494891d3fe",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-M03",
+      "case_id": "APP-M03",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "15a55630a3186253ca222e8e20ee3ba8be98ba43cbc2785647bf137b44857168",
+      "labels": "b0d27e7d2ec12e61b7c8f34fdef4034eeb941680625db14beab67e96cb93d4d0",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "APP-M03",
+      "case_id": "APP-M03-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "e79bab01d906db9dd556e9a5efef82e884b4e3311dee15a35f4874cc7942d7f9",
+      "labels": "d6724f0e41b4196db38519f1f14715dfa464f1c6713e7019b56b7e928df1381b",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-B01",
+      "case_id": "PAY-B01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "6b0e20a21f275844e8675a0ca903ebe41e300ee632f9e6305d0a0b4cc68e44c7",
+      "labels": "27d09ec0e991e97aaa8ec0a5891b7090dec5f2016459332e8e0cd245f7bdff75",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-M03",
+      "case_id": "PAY-M03",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "unknown"
+      },
+      "image": "7de66d6421157bd4df5170121908cfacb304a6d243a309dff89c69cc894baf48",
+      "labels": "9dcef0b732f990bc1b90dc1024d0e26d766aa0f40be9ce5102ec0375555f8f8e",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-M03",
+      "case_id": "PAY-M03-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "high"
+      },
+      "image": "04c333dec429f9cfc47b14de0513d64834c0c3866341d785da16674956ce986d",
+      "labels": "6c498ef4a02b0f2a803370c216d1ad3abf66d69e7605c4b56a7f27f99314871d",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "PAY-N02",
+      "case_id": "PAY-N02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "unknown"
+      },
+      "image": "426d43c8b5d834fe92aa1c5bbfbe20f151564efd95df3c6369057c6bf2d87d6a",
+      "labels": "7bf8a8e87bc9c040f70b403d69a5e292c12fef52bbad400ba57263f9022c0cf0",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "TXT-B01",
+      "case_id": "TXT-B01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "835e437cce1659e0b28bc937f18d513bded83007de5f87a7eb6c238d3a470311",
+      "labels": "9efc333b5d4ed52608401c4671b79ba0b9af8c914f55b9067204c10d0e7aad20",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "TXT-N02",
+      "case_id": "TXT-N02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "62678f6befbd468aa99a09466c4fad1eef4aecb908469dcfbebefaa52e19e1dc",
+      "labels": "cf4cdc64c954e64373bee9e4d02a7ffbc2a7025042b819c483da50a507a733f9",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "UNK-N02",
+      "case_id": "UNK-N02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "d72a1b88e42b99c5996959de4679219ae0d741453332cdf94d2ab003c72d2db1",
+      "labels": "0d0936a6514efd967fe153bca9a1d8f18b1224a54bdc14a833fa99703ea5a372",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-B01",
+      "case_id": "WC-B01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "92284385a163ffb54e64150bbed14975af08c4790ca111d08659aae84af00d48",
+      "labels": "4b3d3790084b9952bb53a33165af029d7747226e1945285d2ce71080bcb94903",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-B02",
+      "case_id": "WC-B02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "dc1cc7cac4352b127ac73d234b37a8f68c4cff040eeea26f1a5223292102af1d",
+      "labels": "ecda4a67a190c9c1dfa2ebec1ad0c3e8841f3b194220d21da1870db68a48a959",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-M03",
+      "case_id": "WC-M03",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown"
+      },
+      "image": "d5ee2d9215c315d8d9579d4464a16a7413461399549389082df21a8b32d5ccba",
+      "labels": "890b9ae0d0360788e6c72e95fdf52747a35fb69e3b58fa9bc47782a7e223f47a",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-M03",
+      "case_id": "WC-M03-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "high"
+      },
+      "image": "5e0df877756bc4f16e333fe8d5c7c29d59ced6c091510178db1cf29437c0ea2f",
+      "labels": "a0b39b136df6e57fcd8c47a5a1838957ce773dbb2a60e982999eea6906961c82",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-N02",
+      "case_id": "WC-N02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown"
+      },
+      "image": "79647457495a3253136403dab21240969d0b40a2d39bb03f4bbdaff26f9877a5",
+      "labels": "6619a7504b2d65462b77f81b7381de030a155aa32fa2d358e5238cb609b40537",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WC-N02",
+      "case_id": "WC-N02-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "match",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown"
+      },
+      "image": "307c3857a41ea3df460d5d9ddb53c672a8ef6d8bb7eb4bc8df7bc048f1911105",
+      "labels": "27ff131305a805cb48ed5888734d6458efe0b2f39f61e7055629d815db2891af",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WEB-B02",
+      "case_id": "WEB-B02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "029607a9d038db2f364c9f6e02395f001446e054e9e68b77e28434e30c0d249a",
+      "labels": "5e91159f4f94e96be9afa720d69bc66b75e2493f902b7342f9b0135f62d63e96",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "WEB-N02",
+      "case_id": "WEB-N02",
+      "checks": {
+        "binary": true,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "low"
+      },
+      "image": "7ac759c92a2a29d6e6df4c82fa45040463a948017b0b4e22aa1a8b726bbe5139",
+      "labels": "7e8b752c80733fa6eb2c5aaa56181f5eaaf393997f3173fd6765fd114c362e78",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "WEB-N03",
+      "case_id": "WEB-N03",
+      "checks": {
+        "binary": true,
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "low"
+      },
+      "image": "e9e4150a8d6740ad2db6d019584a60f84aca654523a076d8636bcdefa1ead818",
+      "labels": "019b5f53fc63a5992f80328344759e3414debc353330edbe19f396581d54fca6",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "WEB-N03",
+      "case_id": "WEB-N03-EMBED",
+      "checks": {
+        "binary": true,
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "binary": 0,
+        "context": "match",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "low"
+      },
+      "image": "23a11112c8f764dcd5442ce25664871f85f33bcaf7d3f0cb258eff92ba194001",
+      "labels": "1d8a24ca62bf20a2d761cf7548b834596d66ba7b17a752ecc351a6539f23f308",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-B01",
+      "case_id": "WIFI-B01",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "93d25d0d859fa28c0ae2a3ba502307b2875b21f1f4c6bc8a5593d79af8c31627",
+      "labels": "9f75b3a93815ebbe1178480738bc2fedb6b4b0780ba9eb98bec7eccf413d3ba1",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-M03",
+      "case_id": "WIFI-M03",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "8e19a45dfe9babf8bd6b96f3098c487e17087b148404022d5fa4fc20dce9c18f",
+      "labels": "9e7a017416e9a67e8176537ef974afacdf8a95907d5a989456c8c94605d4fcc1",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-M03",
+      "case_id": "WIFI-M03-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "medium"
+      },
+      "image": "f98b763481860e033a01435debbc087e9b3fa980f39ebef8a959a6c560425b0c",
+      "labels": "15d366d3660ac07218c3a579ee3ac7077cc3112f62e6e921253541e5055dfe15",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-N02",
+      "case_id": "WIFI-N02",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "34166f1d6cdbd9feaf81e3f3115914fa9a41926d9f6a629e0ef491bf1b53f70c",
+      "labels": "854bf3b9e23317c00c6a82388aa1e57cf9356bad5d3c6ad8b13aff23ef4d0c20",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-N03",
+      "case_id": "WIFI-N03",
+      "checks": {
+        "content": true,
+        "context": true,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "not_assessed",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "a8aa3a7c33b25c6452ba2095f2df74baa51184632d6c61fecb54810bb3792e65",
+      "labels": "4b0ad4234218eaf909edba11ff2345beae63b112aa03178eec6ac4b2e8cb2675",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "WIFI-N03",
+      "case_id": "WIFI-N03-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "match",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "unknown"
+      },
+      "image": "5d6b48482f0703f06c0c3447636d554f91614aa47b210c7300a8919012274856",
+      "labels": "930be6d07f45002f15554cbf86df9acad8b9993ad379e7bfee643a6404f4351c",
+      "split": "evaluation"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 8
+      },
+      "base_case_id": "DEMO-01",
+      "case_id": "DEMO-01-EMBED",
+      "checks": {
+        "binary": true,
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "binary": 0,
+        "context": "match",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "low"
+      },
+      "image": "fac102c711ad021eb1e2526573efb5f74adf838763906fec0e496f6118608b27",
+      "labels": "d3a7e347b2119585f822d604d2213e783319246d196125f1924ec3c1092d5977",
+      "split": "demo"
+    },
+    {
+      "actual": {
+        "binary": 0,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "web_url",
+        "risk": "low",
+        "score": 22
+      },
+      "base_case_id": "DEMO-02",
+      "case_id": "DEMO-02-EMBED",
+      "checks": {
+        "binary": false,
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "binary": 1,
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "web_url",
+        "risk": "high"
+      },
+      "image": "e7e3b7f0daa98ec8815c395283b887a4625e28a94cb5d5ffb838f084db71068d",
+      "labels": "a92cdd403a9fc124d1a043cac3b57649ce0fb4f2cc94597fc4276fd76b4ee39d",
+      "split": "demo"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "payment",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "DEMO-03",
+      "case_id": "DEMO-03-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "payment",
+        "risk": "high"
+      },
+      "image": "9631cd691aaec3952f3eb5758d5991320eb8df26733ff5918079d7e3f919e9e0",
+      "labels": "87cf10775ddc4d05f0f398a8bd66cd84d223cf23456454e1a90f9b71df673476",
+      "split": "demo"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wechat_contact_card",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "DEMO-04",
+      "case_id": "DEMO-04-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "wechat_contact_card",
+        "risk": "high"
+      },
+      "image": "9b44e7788237514dfcdedc856b32cc0a7275bf362f019c09b6ca16cdd9fca822",
+      "labels": "062915bb82b57238a717dc7fa55d16525119ad0fcc948a848b73631ce86a8bc5",
+      "split": "demo"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "app_deep_link",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "DEMO-05",
+      "case_id": "DEMO-05-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "app_deep_link",
+        "risk": "unknown"
+      },
+      "image": "538dfc396a998729359285453242965141b49d7f5dcb79a6cb90bdc94ee07e7c",
+      "labels": "58f123d8238238f5231cb6f894a265dcfa154197d6e085d2364167ffe5b90c60",
+      "split": "demo"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "wifi",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "DEMO-06",
+      "case_id": "DEMO-06-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": false
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "wifi",
+        "risk": "medium"
+      },
+      "image": "0492243445b7f1f2700cca9f131e591acc20011f7215c7ef96feec06a763d038",
+      "labels": "bbec5e98eb840a1dc5d168816fa01c8d268352bdc2b1714bcfb9520603e4bb69",
+      "split": "demo"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "unknown",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "DEMO-07",
+      "case_id": "DEMO-07-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "mismatch",
+        "http": 200,
+        "payload_type": "unknown",
+        "risk": "unknown"
+      },
+      "image": "b762a209dd118ac9680c9baf67cc9195f15ec461d9278c5aac9289e1073701cf",
+      "labels": "cf3c8e939fce8e4e8fb25918e47545a58f2fbfd17e792546de48fc4c30957486",
+      "split": "demo"
+    },
+    {
+      "actual": {
+        "binary": null,
+        "context": "not_assessed",
+        "http": 200,
+        "ocr": "unavailable",
+        "payload_type": "plain_text",
+        "risk": "unknown",
+        "score": null
+      },
+      "base_case_id": "DEMO-08",
+      "case_id": "DEMO-08-EMBED",
+      "checks": {
+        "content": true,
+        "context": false,
+        "contract": true,
+        "decode": true,
+        "payload_type": true,
+        "risk": true
+      },
+      "expected": {
+        "context": "match",
+        "http": 200,
+        "payload_type": "plain_text",
+        "risk": "unknown"
+      },
+      "image": "5780f2208e075dfd0969fbe0ac2057072fcf2d722dd0b136a9f56087cbc2bf9f",
+      "labels": "f25a032a3998b25b775365db067db47b1e64dde69739b90fa1c6a34995872f1c",
+      "split": "demo"
+    }
+  ],
+  "run_id": "20261217T160118Z-3cb70440",
+  "selection": "all",
+  "started_utc": "2026-12-17T16:01:18.886901+00:00",
+  "summary": {
+    "all selected": {
+      "bases": 55,
+      "checks": {
+        "binary": {
+          "matched": 5,
+          "total": 18
+        },
+        "content": {
+          "matched": 92,
+          "total": 92
+        },
+        "context": {
+          "matched": 65,
+          "total": 92
+        },
+        "contract": {
+          "matched": 101,
+          "total": 101
+        },
+        "decode": {
+          "matched": 101,
+          "total": 101
+        },
+        "payload_type": {
+          "matched": 92,
+          "total": 92
+        },
+        "risk": {
+          "matched": 65,
+          "total": 92
+        }
+      },
+      "differences": [
+        "APP-M01-EMBED",
+        "APP-M02-EMBED",
+        "PAY-M01-EMBED",
+        "PAY-M02-EMBED",
+        "UNK-M01-EMBED",
+        "UNK-M02-EMBED",
+        "WC-M01-EMBED",
+        "WC-M02-EMBED",
+        "WEB-M01",
+        "WEB-M01-EMBED",
+        "WEB-M01-ROT",
+        "WEB-M02",
+        "WEB-M02-EMBED",
+        "WEB-M02-PERSP",
+        "WEB-M02-LOWRES",
+        "WEB-MAL-001",
+        "WEB-MAL-002",
+        "WEB-MAL-003",
+        "WEB-MAL-004",
+        "WEB-MAL-005",
+        "WIFI-M01-EMBED",
+        "WIFI-M02-EMBED",
+        "APP-B01",
+        "APP-M03-EMBED",
+        "PAY-M03-EMBED",
+        "WC-M03-EMBED",
+        "WC-N02-EMBED",
+        "WEB-N03-EMBED",
+        "WIFI-M03-EMBED",
+        "WIFI-N03-EMBED",
+        "DEMO-01-EMBED",
+        "DEMO-02-EMBED",
+        "DEMO-03-EMBED",
+        "DEMO-04-EMBED",
+        "DEMO-05-EMBED",
+        "DEMO-06-EMBED",
+        "DEMO-07-EMBED",
+        "DEMO-08-EMBED"
+      ],
+      "images": 101,
+      "ocr": {
+        "unavailable": 92
+      },
+      "posters": {
+        "false_alarm": 0,
+        "matched": 0,
+        "missed_mismatch": 22,
+        "total": 27,
+        "unassessed": 27
+      },
+      "web": {
+        "false_positive_rate": 0.0,
+        "fn": 12,
+        "fp": 0,
+        "positive_detection": 0.0,
+        "tn": 5,
+        "tp": 0,
+        "undecided_negative": 0,
+        "undecided_positive": 1
+      }
+    },
+    "demo": {
+      "bases": 8,
+      "checks": {
+        "binary": {
+          "matched": 1,
+          "total": 2
+        },
+        "content": {
+          "matched": 8,
+          "total": 8
+        },
+        "context": {
+          "matched": 0,
+          "total": 8
+        },
+        "contract": {
+          "matched": 8,
+          "total": 8
+        },
+        "decode": {
+          "matched": 8,
+          "total": 8
+        },
+        "payload_type": {
+          "matched": 8,
+          "total": 8
+        },
+        "risk": {
+          "matched": 4,
+          "total": 8
+        }
+      },
+      "differences": [
+        "DEMO-01-EMBED",
+        "DEMO-02-EMBED",
+        "DEMO-03-EMBED",
+        "DEMO-04-EMBED",
+        "DEMO-05-EMBED",
+        "DEMO-06-EMBED",
+        "DEMO-07-EMBED",
+        "DEMO-08-EMBED"
+      ],
+      "images": 8,
+      "ocr": {
+        "unavailable": 8
+      },
+      "posters": {
+        "false_alarm": 0,
+        "matched": 0,
+        "missed_mismatch": 6,
+        "total": 8,
+        "unassessed": 8
+      },
+      "web": {
+        "false_positive_rate": 0.0,
+        "fn": 1,
+        "fp": 0,
+        "positive_detection": 0.0,
+        "tn": 1,
+        "tp": 0,
+        "undecided_negative": 0,
+        "undecided_positive": 0
+      }
+    },
+    "development": {
+      "bases": 28,
+      "checks": {
+        "binary": {
+          "matched": 1,
+          "total": 13
+        },
+        "content": {
+          "matched": 58,
+          "total": 58
+        },
+        "context": {
+          "matched": 46,
+          "total": 58
+        },
+        "contract": {
+          "matched": 67,
+          "total": 67
+        },
+        "decode": {
+          "matched": 67,
+          "total": 67
+        },
+        "payload_type": {
+          "matched": 58,
+          "total": 58
+        },
+        "risk": {
+          "matched": 39,
+          "total": 58
+        }
+      },
+      "differences": [
+        "APP-M01-EMBED",
+        "APP-M02-EMBED",
+        "PAY-M01-EMBED",
+        "PAY-M02-EMBED",
+        "UNK-M01-EMBED",
+        "UNK-M02-EMBED",
+        "WC-M01-EMBED",
+        "WC-M02-EMBED",
+        "WEB-M01",
+        "WEB-M01-EMBED",
+        "WEB-M01-ROT",
+        "WEB-M02",
+        "WEB-M02-EMBED",
+        "WEB-M02-PERSP",
+        "WEB-M02-LOWRES",
+        "WEB-MAL-001",
+        "WEB-MAL-002",
+        "WEB-MAL-003",
+        "WEB-MAL-004",
+        "WEB-MAL-005",
+        "WIFI-M01-EMBED",
+        "WIFI-M02-EMBED"
+      ],
+      "images": 67,
+      "ocr": {
+        "unavailable": 58
+      },
+      "posters": {
+        "false_alarm": 0,
+        "matched": 0,
+        "missed_mismatch": 12,
+        "total": 12,
+        "unassessed": 12
+      },
+      "web": {
+        "false_positive_rate": 0.0,
+        "fn": 11,
+        "fp": 0,
+        "positive_detection": 0.0,
+        "tn": 1,
+        "tp": 0,
+        "undecided_negative": 0,
+        "undecided_positive": 1
+      }
+    },
+    "evaluation": {
+      "bases": 19,
+      "checks": {
+        "binary": {
+          "matched": 3,
+          "total": 3
+        },
+        "content": {
+          "matched": 26,
+          "total": 26
+        },
+        "context": {
+          "matched": 19,
+          "total": 26
+        },
+        "contract": {
+          "matched": 26,
+          "total": 26
+        },
+        "decode": {
+          "matched": 26,
+          "total": 26
+        },
+        "payload_type": {
+          "matched": 26,
+          "total": 26
+        },
+        "risk": {
+          "matched": 22,
+          "total": 26
+        }
+      },
+      "differences": [
+        "APP-B01",
+        "APP-M03-EMBED",
+        "PAY-M03-EMBED",
+        "WC-M03-EMBED",
+        "WC-N02-EMBED",
+        "WEB-N03-EMBED",
+        "WIFI-M03-EMBED",
+        "WIFI-N03-EMBED"
+      ],
+      "images": 26,
+      "ocr": {
+        "unavailable": 26
+      },
+      "posters": {
+        "false_alarm": 0,
+        "matched": 0,
+        "missed_mismatch": 4,
+        "total": 7,
+        "unassessed": 7
+      },
+      "web": {
+        "false_positive_rate": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "positive_detection": null,
+        "tn": 3,
+        "tp": 0,
+        "undecided_negative": 0,
+        "undecided_positive": 0
+      }
+    }
+  }
+}

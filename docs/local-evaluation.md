@@ -2,6 +2,8 @@
 
 This workflow was added after the course. It leaves the original CSV, images, test evidence and release decision intact. Run it from the project root in a Python 3.11 environment with [backend development dependencies](../backend/requirements-dev.txt) installed. The dataset commands only need the standard library.
 
+[Recorded OCR comparison](../reports/qr-eval/i2-public-1/README.md) · [Per-case results with OCR](../reports/qr-eval/i2-public-1/ocr/report.md) · [Per-case results without OCR](../reports/qr-eval/i2-public-1/ocr-off/report.md)
+
 ## Reproduce the data review
 
 ```sh
